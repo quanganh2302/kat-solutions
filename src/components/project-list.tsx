@@ -7,8 +7,8 @@ import { areas, projects, type AreaId } from "@/content/projects";
 import { localizedPath, type Locale } from "@/lib/i18n";
 
 const copy = {
-  vi: { title: "Sản phẩm KAT đã xây dựng", filter: "Lọc dự án theo mảng", all: "Tất cả", demo: "Mở demo", newTab: "mở trong tab mới", accounts: "Tài khoản dùng thử", readOnly: "Dữ liệu mẫu, chỉ xem.", username: "Tên đăng nhập", password: "Mật khẩu", copy: "Sao chép", copied: "Đã chép", soon: "Sắp ra mắt", soonBody: "Demo cho mảng này đang được chuẩn bị. Hãy trao đổi với KAT về bài toán của bạn.", contact: "Liên hệ KAT" },
-  en: { title: "Products KAT has built", filter: "Filter projects by area", all: "All", demo: "Open demo", newTab: "opens in a new tab", accounts: "Trial accounts", readOnly: "Sample data, view only.", username: "Username", password: "Password", copy: "Copy", copied: "Copied", soon: "Coming soon", soonBody: "A demo for this area is being prepared. Talk to KAT about the challenge you want to solve.", contact: "Contact KAT" },
+  vi: { title: "Sản phẩm KAT đã xây dựng", filter: "Lọc dự án theo mảng", all: "Tất cả", demo: "Mở demo", screenshot: "Ảnh chụp demo", newTab: "mở trong tab mới", accounts: "Tài khoản dùng thử", readOnly: "Dữ liệu mẫu, chỉ xem.", username: "Tên đăng nhập", password: "Mật khẩu", copy: "Sao chép", copied: "Đã chép", soon: "Sắp ra mắt", soonBody: "Demo cho mảng này đang được chuẩn bị. Hãy trao đổi với KAT về bài toán của bạn.", contact: "Liên hệ KAT" },
+  en: { title: "Products KAT has built", filter: "Filter projects by area", all: "All", demo: "Open demo", screenshot: "Demo screenshot", newTab: "opens in a new tab", accounts: "Trial accounts", readOnly: "Sample data, view only.", username: "Username", password: "Password", copy: "Copy", copied: "Copied", soon: "Coming soon", soonBody: "A demo for this area is being prepared. Talk to KAT about the challenge you want to solve.", contact: "Contact KAT" },
 } as const;
 
 export const ProjectListView = ({ locale, area }: { locale: Locale; area?: AreaId }) => {
@@ -23,17 +23,21 @@ export const ProjectListView = ({ locale, area }: { locale: Locale; area?: AreaI
         <Link key={label} href={id ? `${path}?area=${id}` : path} replace scroll={false} aria-current={area === id ? "true" : undefined} className={`focus-ring rounded-lg border px-4 py-2 text-sm font-medium transition-colors duration-300 ${area === id ? "border-[#fdda0d] bg-[#fdda0d] text-[#161927]" : "border-[#34405f] text-[#aab4d6] hover:border-[#fdda0d] hover:text-[#fdda0d]"}`}>{label}</Link>
       ))}
     </nav>
-    <div className="mt-10 grid gap-6 text-left md:grid-cols-2">
-      {visible.map((project) => {
+    <div className="mt-16 space-y-20 text-left lg:space-y-32">
+      {visible.map((project, index) => {
         const item = project.copy[locale];
-        return <article key={project.id} className="flex flex-col rounded-xl border border-[#34405f] bg-[#0e111d] p-7">
+        // Đếm từ cuối lên: thẻ cuối luôn có ảnh bên phải, so le với khối "AI & Computer Vision" ngay bên dưới.
+        const imageRight = (visible.length - index) % 2 === 1;
+        return <article key={project.id} className="grid gap-8 lg:grid-cols-2 lg:items-center lg:gap-20">
+          <img src={project.image} alt={`${text.screenshot}: ${item.title}`} width={1280} height={800} loading="lazy" className={`${imageRight ? "lg:order-2" : ""} h-auto w-full rounded-lg`} />
+          <div className="flex flex-col">
           <p className="text-xs font-semibold uppercase leading-4 text-[#ffc700]">{areas.filter(({ id }) => project.areas.includes(id)).map(({ label }) => label).join(" · ")}</p>
-          <h3 className="display mt-4 text-2xl font-semibold leading-8 text-[#d0d9fb]">{item.title}</h3>
-          <p className="mt-3 text-base leading-7 text-[#aab4d6]">{item.description}</p>
-          <ul className="mb-7 mt-5 space-y-2">
-            {item.points.map((point) => <li key={point} className="grid grid-cols-[26px_1fr] text-[15px] leading-[26px] text-[#aab4d6]"><span aria-hidden="true" className="font-semibold text-[#36c58a]">✓</span><span>{point}</span></li>)}
+          <h3 className="display mt-3 text-3xl font-semibold leading-tight text-[#d0d9fb] lg:text-[36px] lg:leading-[46px]">{item.title}</h3>
+          <p className="mt-4 text-base leading-7 text-[#aab4d6] lg:text-lg lg:leading-7">{item.description}</p>
+          <ul className="mb-7 mt-5 space-y-3">
+            {item.points.map((point) => <li key={point} className="grid grid-cols-[26px_1fr] text-[15px] leading-[26px] text-[#aab4d6] lg:text-[17px]"><span aria-hidden="true" className="font-semibold text-[#36c58a]">✓</span><span>{point}</span></li>)}
           </ul>
-          {project.accounts.length > 0 && <section className="mb-7 mt-auto rounded-lg border border-[#34405f] bg-[#070911] p-4">
+          {project.accounts.length > 0 && <section className="mb-7 rounded-lg border border-[#34405f] bg-[#070911] p-4">
             <h4 className="text-sm font-semibold text-[#d0d9fb]">{text.accounts}</h4>
             <p className="mt-1 text-[13px] text-[#aab4d6]">{text.readOnly}</p>
             {project.accounts.map((account) => <div key={account.username} className="mt-3 border-t border-[#34405f] pt-3 text-sm">
@@ -47,10 +51,11 @@ export const ProjectListView = ({ locale, area }: { locale: Locale; area?: AreaI
             </div>)}
           </section>}
           {/* Demo là app Next.js khác (multi-zone) nên dùng <a>, không dùng <Link>. */}
-          <a href={project.demoUrl} target="_blank" rel="noopener" aria-label={`${text.demo}: ${item.title} (${text.newTab})`} className="button-hover focus-ring mt-auto self-start rounded-[7px] bg-[#fdda0d] px-5 py-2.5 text-sm font-semibold text-[#161927]">{text.demo}&nbsp;&nbsp;↗</a>
+          <a href={project.demoUrl} target="_blank" rel="noopener" aria-label={`${text.demo}: ${item.title} (${text.newTab})`} className="button-hover focus-ring self-start rounded-[7px] bg-[#fdda0d] px-5 py-2.5 text-sm font-semibold text-[#161927]">{text.demo}&nbsp;&nbsp;↗</a>
+          </div>
         </article>;
       })}
-      {visible.length === 0 && <div className="rounded-xl border border-dashed border-[#34405f] p-10 text-center md:col-span-2">
+      {visible.length === 0 && <div className="rounded-xl border border-dashed border-[#34405f] p-10 text-center">
         <h3 className="display text-2xl font-semibold text-[#d0d9fb]">{text.soon}</h3>
         <p className="mt-3 leading-7 text-[#aab4d6]">{text.soonBody}</p>
         <Link href={localizedPath(locale, "/contact")} className="text-link focus-ring mt-5 font-medium text-[#d0d9fb]">{text.contact}&nbsp;&nbsp;›</Link>
