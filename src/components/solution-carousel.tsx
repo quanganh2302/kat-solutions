@@ -43,11 +43,11 @@ const SolutionCarousel = ({ cards, locale = "vi" }: { cards: SolutionCard[]; loc
           {slideCards.map((card, cardIndex) => (
             <article className="solution-carousel-card" key={`${card.tag}-${cardIndex}`} aria-hidden={cardIndex < cards.length || cardIndex >= cards.length * 2}>
               <div className="solution-carousel-copy">
-                <p className="text-[13px] font-medium leading-[18px] text-[#c69f00]">{card.tag}</p>
+                <p className="text-[13px] font-medium leading-[18px] text-[#806400]">{card.tag}</p>
                 <h3 className="display mt-[10px] text-xl font-semibold leading-7 text-[#1a212d]">{card.title}</h3>
                 <p className="mt-[14px] text-[15px] leading-[23px] text-[#616977]">{card.description}</p>
               </div>
-              <img src={card.image} alt="" className="absolute inset-x-0 bottom-0 h-[250px] w-full object-cover" />
+              <img src={card.image} alt="" loading="lazy" className={`h-[250px] w-full shrink-0 object-cover ${card.image.endsWith(".svg") ? "" : "object-left-top"}`} />
             </article>
           ))}
         </div>

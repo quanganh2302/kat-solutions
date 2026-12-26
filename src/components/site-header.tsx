@@ -17,7 +17,7 @@ const SiteHeader = ({ active, locale = "vi" }: { active: string; locale?: Locale
         <img src="/images/kat-logo-dark.svg" alt="KAT Solutions" className="h-[21.75px] w-24 sm:h-[34.9px] sm:w-[154px]" />
       </Link>
       <nav className="hidden shrink-0 items-center gap-3 md:flex" aria-label={locale === "vi" ? "Điều hướng chính" : "Primary navigation"}>
-        {navigation[locale].map(([label, href, key]) => <Link key={href} href={localizedPath(locale, href)} aria-current={active === key ? "page" : undefined} className={`focus-ring flex h-8 items-center rounded-lg px-1 text-[14.4px] tracking-[.36px] transition-colors duration-300 hover:text-[#fdda0d] ${active === key ? "text-[#fdda0d]" : "text-[#535a79]"}`}>{label}</Link>)}
+        {navigation[locale].map(([label, href, key]) => <Link key={href} href={localizedPath(locale, href)} aria-current={active === key ? "page" : undefined} className={`focus-ring flex h-8 items-center rounded-lg px-1 text-[14.4px] tracking-[.36px] transition-colors duration-300 hover:text-[#fdda0d] ${active === key ? "text-[#fdda0d]" : "text-[#aab4d6]"}`}>{label}</Link>)}
         <div className="flex h-8 overflow-hidden rounded-[5px] border border-[#4b536b]" aria-label={locale === "vi" ? "Chọn ngôn ngữ" : "Choose language"}>
           {(["vi", "en"] as const).map((item) => <Link key={item} href={localizedPath(item, currentPath)} aria-current={locale === item ? "true" : undefined} className={`focus-ring flex h-full w-[35px] items-center justify-center text-[12px] font-medium transition-colors duration-300 ${locale === item ? "bg-[#fdda0d] text-[#161927]" : "bg-transparent text-[#aab4d6] hover:bg-[#202944] hover:text-[#fdda0d]"}`}>{item.toUpperCase()}</Link>)}
         </div>

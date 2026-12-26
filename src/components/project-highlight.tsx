@@ -8,7 +8,7 @@ const copy = {
 const ProjectHighlight = ({ locale = "vi" }: { locale?: Locale }) => (
   <article className="absolute left-1/2 top-[546px] z-10 hidden h-[180px] w-[724px] -translate-x-1/2 overflow-hidden rounded-xl bg-[#0e111d] text-left shadow-[0_10px_24px_rgba(0,0,0,.42)] sm:block">
     <div className="absolute inset-y-0 left-0 w-[270px]">
-      <img src="/images/home-highlight.png" alt="Bảng điều khiển và dữ liệu dây chuyền nhà máy" className="h-full w-full object-cover" />
+      <img src="/images/solution-automation.svg" alt="" className="h-full w-full bg-[#060a18] object-contain" />
     </div>
     <h3 className="display absolute left-[310px] top-7 w-[390px] text-[22px] font-semibold leading-[29px] text-[#cfd9fa]">
       {copy[locale].title}

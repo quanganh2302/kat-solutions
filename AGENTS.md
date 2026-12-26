@@ -35,7 +35,7 @@ Run the narrowest relevant command during development. Run `npm run lint` and `n
 - `/` — Homepage
 - `/projects` — Dự án & năng lực
 - `/about` — Về Kat Solutions
-- `/contact` — Contact form UI only; do not send or store submissions yet.
+- `/contact` — Contact form through EmailJS, hidden until its variables are set; do not store submissions.
 - `/vi/...` and `/en/...` — Static Vietnamese and English variants of each public page.
 
 ## Working rules

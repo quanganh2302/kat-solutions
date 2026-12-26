@@ -20,7 +20,7 @@
 - Mobile homepage reference width: 390px.
 - Tablet references use 1024px width.
 - The visual language is dark technology surfaces with a yellow accent, Manrope display headings, and Inter body text.
-- Home hero video is a V1 visual placeholder, not a functional video.
+- The home hero has two call-to-action buttons and no video band (owner decision, 2026-12-27). Use only KAT's own demo screenshots and illustrations; never images showing another company's logo or product.
 - The mobile navigation, stacked homepage cards, tablet project grids, and contact form arrangement are designed explicitly in Figma; follow those frames rather than inventing alternatives.
 
 ## Asset handling

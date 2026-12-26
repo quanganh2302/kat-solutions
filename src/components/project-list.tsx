@@ -26,9 +26,8 @@ export const ProjectListView = ({ locale, area }: { locale: Locale; area?: AreaI
     <div className="mt-16 space-y-20 text-left lg:space-y-32">
       {visible.map((project, index) => {
         const item = project.copy[locale];
-        // Đếm từ cuối lên: thẻ cuối luôn có ảnh bên phải, so le với khối "AI & Computer Vision" ngay bên dưới.
-        const imageRight = (visible.length - index) % 2 === 1;
-        return <article key={project.id} className="grid gap-8 lg:grid-cols-2 lg:items-center lg:gap-20">
+        const imageRight = index % 2 === 0;
+        return <article key={project.id} id={project.id} className="grid scroll-mt-24 gap-8 lg:grid-cols-2 lg:items-center lg:gap-20">
           <img src={project.image} alt={`${text.screenshot}: ${item.title}`} width={1280} height={800} loading="lazy" className={`${imageRight ? "lg:order-2" : ""} h-auto w-full rounded-lg`} />
           <div className="flex flex-col">
           <p className="text-xs font-semibold uppercase leading-4 text-[#ffc700]">{areas.filter(({ id }) => project.areas.includes(id)).map(({ label }) => label).join(" · ")}</p>

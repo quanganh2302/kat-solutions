@@ -6,7 +6,7 @@
 - Keep pages static-first and deploy on Vercel.
 - Store structured page content in local typed modules so it can later move into a CMS without rewriting presentation components.
 - Keep shared UI in `src/components/`, page-specific sections close to their route, and content models in `src/content/`.
-- The contact form is UI-only. It must not call an API, send an email, or persist data in V1.
+- The contact form posts to EmailJS from the browser (`src/components/contact-form.tsx`); nothing is stored. Without its variables the form is not rendered.
 
 ## Growth boundaries
 
@@ -19,7 +19,7 @@
 
 ### Email contact
 
-Add a server-side Route Handler and an email provider only after approval. The intended recipient is `anh.doanquang98@gmail.com`. Keep API keys exclusively in Vercel environment variables. Validate the request with Zod, then add loading, success, error, and anti-spam behavior before exposing the endpoint.
+The owner chose EmailJS from the browser (2026-12-27). If spam becomes a problem, move to a server-side Route Handler with an email provider. The intended recipient is `anh.doanquang98@gmail.com`. Keep API keys exclusively in Vercel environment variables. Validate the request with Zod, then add loading, success, error, and anti-spam behavior before exposing the endpoint.
 
 ### Localization
 
