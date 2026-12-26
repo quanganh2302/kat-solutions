@@ -51,13 +51,13 @@ export const projects: Project[] = [
     ],
     copy: {
       vi: {
-        title: "Quản lý trung tâm dạy nhạc",
-        description: "Nền tảng Web cho trung tâm và giáo viên dạy nhạc, quản lý lớp học, điểm danh, học phí và lương trên cùng một nguồn dữ liệu.",
+        title: "Quản lý trung tâm dạy học",
+        description: "Nền tảng Web cho trung tâm dạy học và giáo viên dạy riêng, quản lý lớp học, điểm danh, học phí và lương trên cùng một nguồn dữ liệu.",
         points: ["Phân quyền riêng cho quản trị viên và giáo viên.", "Học phí và lương được tính từ dữ liệu điểm danh.", "Dashboard tổng hợp, giao diện tiếng Việt và tiếng Anh.", "Trợ lý ảo hướng dẫn từng bước kèm ảnh minh họa."],
       },
       en: {
-        title: "Music center management",
-        description: "A Web platform for music centers and teachers that manages classes, attendance, tuition, and salaries from one source of data.",
+        title: "Teaching center management",
+        description: "A Web platform for teaching centers and private teachers that manages classes, attendance, tuition, and salaries from one source of data.",
         points: ["Separate permissions for administrators and teachers.", "Tuition and salaries calculated from attendance data.", "Summary dashboard with Vietnamese and English interfaces.", "A virtual assistant that gives step-by-step guidance with screenshots."],
       },
     },
