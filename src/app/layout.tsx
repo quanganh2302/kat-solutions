@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Inter, Manrope } from "next/font/google";
+import SiteChat from "@/components/chat-widget";
 import "./globals.css";
 
 const inter = Inter({
@@ -24,7 +25,10 @@ export const metadata: Metadata = {
 const RootLayout = ({ children }: Readonly<{ children: React.ReactNode }>) => {
   return (
     <html lang="vi" className={`${inter.variable} ${manrope.variable}`}>
-      <body>{children}</body>
+      <body>
+        {children}
+        <SiteChat />
+      </body>
     </html>
   );
 };

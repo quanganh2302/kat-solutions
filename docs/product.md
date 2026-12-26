@@ -22,10 +22,11 @@ The primary conversion goal is a contact request. In V1 the contact page is visu
 - Real demo links for approved products only (ASA, teaching center, Wonders shoe shop), listed in `src/content/projects.ts`; the eight homepage areas link to `/projects?area=<id>`, and areas without a demo show "Sắp ra mắt"
 - Public trial accounts on each project card must be view-only, enforced by the demo app itself, with sample data only
 - Figma-matched desktop, tablet, and mobile layouts
+- UI-only chat widget on every page (owner approved, 2026-12-27). It is not connected to any bot: each message gets a fixed notice pointing to the contact page
 
 ## Out of scope for V1
 
-- Email submission, chatbot, database, authentication, CMS, and analytics
+- Email submission, working chatbot (replies), database, authentication, CMS, and analytics
 
 ## Content integrity
 
