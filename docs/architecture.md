@@ -8,6 +8,7 @@
 - Keep shared UI in `src/components/`, page-specific sections close to their route, and content models in `src/content/`.
 - The contact form posts to EmailJS from the browser (`src/components/contact-form.tsx`); nothing is stored. Without its variables the form is not rendered.
 - The chat widget (`src/components/chat-widget.tsx`, mounted in the root layout) is UI-only (owner approved, 2026-12-27): no API or bot, and conversations stay in the visitor's `localStorage`. Connect a bot later by replacing `getReply` with a Route Handler call.
+- Page titles, descriptions, canonical/hreflang and share-image tags come from `src/lib/seo.ts`; a new page needs an entry there, which also adds it to `sitemap.xml`. Unprefixed routes point their canonical to `/vi/...`.
 
 ## Growth boundaries
 

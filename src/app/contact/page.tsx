@@ -4,6 +4,9 @@ import SiteHeader from "@/components/site-header";
 import { contactEmail, workingHours } from "@/content/site";
 import { emailJs } from "@/lib/emailjs";
 import type { Locale } from "@/lib/i18n";
+import { pageMetadata } from "@/lib/seo";
+
+export const metadata = pageMetadata("vi", "/contact");
 
 const copy = {
   vi: { label: "LIÊN HỆ", title: <>Việc gì khiến bạn<br />mất nhiều thời gian nhất?</>, body: "Bạn có thể bắt đầu bằng một câu như “Cuối ngày, tôi phải gộp số liệu từ ba file Excel.” Không cần chuẩn bị tài liệu kỹ thuật.", cta: "Gửi email cho chúng tôi", ctaForm: "Gửi yêu cầu cho chúng tôi", stepsTitle: "SAU KHI BẠN LIÊN HỆ", steps: [["Phản hồi qua email", "Chúng tôi thường trả lời bạn trong 1–2 ngày làm việc."], ["Tìm hiểu cách làm", "Chúng tôi hỏi thêm về cách bạn và đồng nghiệp xử lý công việc hằng ngày."], ["Chọn việc làm trước", "Chúng tôi cùng bạn chọn một việc nhỏ để thử cải thiện trước."]], place: "Việt Nam · Làm việc trực tiếp & từ xa", request: "GỬI YÊU CẦU", requestTitle: "Cho chúng tôi biết bạn đang cần gì.", asideTitle: "Một brief tốt có thể bắt đầu rất đơn giản.", aside: ["Bài toán hoặc quy trình hiện tại", "Kết quả bạn muốn đạt được", "Người dùng và phạm vi dự kiến", "Thời gian hoặc mốc triển khai"], reply: "Chúng tôi thường phản hồi trong vòng 1–2 ngày làm việc." },

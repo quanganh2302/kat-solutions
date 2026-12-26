@@ -3,13 +3,16 @@ import SiteFooter from "@/components/site-footer";
 import SiteHeader from "@/components/site-header";
 import SolutionNetwork from "@/components/solution-network";
 import type { Locale } from "@/lib/i18n";
+import { pageMetadata } from "@/lib/seo";
+
+export const metadata = pageMetadata("vi", "/about");
 
 const copy = {
   vi: {
     eyebrow: "VỀ KAT SOLUTIONS", title: <>Những chuyển đổi lớn<br />bắt đầu từ một bước nhỏ.</>, body: "KAT Solutions đồng hành cùng doanh nghiệp từ việc làm rõ một vấn đề cụ thể đến xây dựng hệ thống ERP, CRM, nền tảng Web và các giải pháp AI, Computer Vision có thể vận hành, đo lường và mở rộng.",
     storyEyebrow: "CÂU CHUYỆN KAT", storyTitle: <>Từ một bước nhỏ<br />đến giá trị bền vững.</>, storyBody: "Chúng tôi tin rằng một chuyển đổi lớn không bắt đầu bằng công nghệ phức tạp, mà bằng việc nhìn đúng một vấn đề và thực hiện bước đầu tiên. KAT Solutions làm việc sát với quy trình thực tế, kết nối dữ liệu rời rạc và từng bước biến ý tưởng thành sản phẩm hữu ích, đáng tin cậy và có thể phát triển lâu dài.",
     purposeTitle: "Tầm nhìn, sứ mệnh và giá trị cốt lõi", purpose: [["Tầm nhìn", "KAT muốn trở thành đối tác công nghệ mà doanh nghiệp tin cậy qua từng giai đoạn phát triển."], ["Sứ mệnh", "Chúng tôi xây dựng phần mềm để các bộ phận từ bán hàng đến sản xuất cùng làm việc trên một nguồn dữ liệu."], ["Giá trị cốt lõi", "Chúng tôi lắng nghe người dùng, trao đổi thẳng thắn và chịu trách nhiệm về phần mềm mình làm ra."]],
-    metrics: [["05", "Nhóm giải pháp"], ["01", "Đội ngũ đồng hành"], ["∞", "Khả năng mở rộng"]], ecosystem: "HỆ SINH THÁI GIẢI PHÁP", ecosystemTitle: "Ba nhóm giải pháp. Một mục tiêu.",
+    metrics: [["08", "Mảng giải pháp"], ["03", "Dự án có demo dùng thử"], ["1–2", "Ngày làm việc để phản hồi"]], ecosystem: "HỆ SINH THÁI GIẢI PHÁP", ecosystemTitle: "Ba nhóm giải pháp. Một mục tiêu.",
     capabilities: [["01 · BUSINESS SYSTEMS", "ERP và CRM giúp doanh nghiệp chuẩn hóa quy trình, kết nối dữ liệu và vận hành trên một nguồn thông tin thống nhất."], ["02 · DIGITAL PRODUCTS", "Website doanh nghiệp và nền tảng Web được thiết kế rõ ràng, hiệu quả và có thể mở rộng cùng hoạt động kinh doanh."], ["03 · INTELLIGENT SOLUTIONS", "AI, Automation và Computer Vision đưa dữ liệu và khả năng quan sát vào kiểm tra, giám sát và ra quyết định."]],
     principlesEyebrow: "CÁCH KAT TẠO RA GIÁ TRỊ", principlesTitle: <>Bắt đầu nhỏ.<br />Xây dựng đúng.</>, principles: [["01 · Bắt đầu từ vấn đề rõ nhất", "Chọn một bài toán đủ cụ thể để kiểm chứng giá trị bằng kết quả thực tế."], ["02 · Xây dựng cho vận hành thực tế", "Ưu tiên giải pháp dễ sử dụng, có thể đo lường, bảo trì và mở rộng."], ["03 · Đồng hành để đi xa hơn", "Cùng khách hàng cải tiến liên tục từ bước đầu tiên đến hệ thống hoàn chỉnh."]],
   },
@@ -17,7 +20,7 @@ const copy = {
     eyebrow: "ABOUT KAT SOLUTIONS", title: <>Great transformations<br />start with one small step.</>, body: "KAT Solutions works with businesses to clarify a real challenge, then build ERP, CRM, Web platforms, AI, and Computer Vision solutions that can operate, be measured, and scale.",
     storyEyebrow: "THE KAT STORY", storyTitle: <>From one small step<br />to lasting value.</>, storyBody: "We believe meaningful transformation does not begin with complex technology. It starts by seeing the right problem and taking the first step. KAT Solutions works close to real operations, connects fragmented data, and turns ideas into useful, reliable products built to grow over time.",
     purposeTitle: "Vision, mission, and core values", purpose: [["Vision", "We aim to be the technology partner businesses can count on at every stage of their growth."], ["Mission", "We build software that helps teams across the business, from sales to production, work from the same data."], ["Core values", "We listen to the people who use our software, speak openly, and take responsibility for what we build."]],
-    metrics: [["05", "Solution areas"], ["01", "Delivery team"], ["∞", "Room to scale"]], ecosystem: "SOLUTION ECOSYSTEM", ecosystemTitle: "Three solution groups. One goal.",
+    metrics: [["08", "Solution areas"], ["03", "Projects with a live demo"], ["1–2", "Business days to reply"]], ecosystem: "SOLUTION ECOSYSTEM", ecosystemTitle: "Three solution groups. One goal.",
     capabilities: [["01 · BUSINESS SYSTEMS", "ERP and CRM help businesses standardize workflows, connect data, and run from one consistent source of information."], ["02 · DIGITAL PRODUCTS", "Corporate websites and Web platforms are designed to be clear, effective, and ready to grow with the business."], ["03 · INTELLIGENT SOLUTIONS", "AI, automation, and Computer Vision bring data and visibility into inspection, monitoring, and decision-making."]],
     principlesEyebrow: "HOW KAT CREATES VALUE", principlesTitle: <>Start small.<br />Build what matters.</>, principles: [["01 · Start with the clearest problem", "Choose a focused challenge where value can be proven through real results."], ["02 · Build for real operations", "Prioritize solutions that are easy to use, measurable, maintainable, and scalable."], ["03 · Stay with you as you grow", "Work with customers to improve continuously—from the first step to a complete operating system."]],
   },

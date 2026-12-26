@@ -4,6 +4,9 @@ import ProjectList, { ProjectListView } from "@/components/project-list";
 import SiteFooter from "@/components/site-footer";
 import SiteHeader from "@/components/site-header";
 import type { Locale } from "@/lib/i18n";
+import { pageMetadata } from "@/lib/seo";
+
+export const metadata = pageMetadata("vi", "/projects");
 
 const features = [
   {
