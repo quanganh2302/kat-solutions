@@ -7,8 +7,8 @@ import { areas, projects, type AreaId } from "@/content/projects";
 import { localizedPath, type Locale } from "@/lib/i18n";
 
 const copy = {
-  vi: { title: "Sản phẩm KAT đã xây dựng", filter: "Lọc dự án theo mảng", all: "Tất cả", demo: "Mở demo", screenshot: "Ảnh chụp demo", newTab: "mở trong tab mới", accounts: "Tài khoản dùng thử", readOnly: "Dữ liệu mẫu, chỉ xem.", username: "Tên đăng nhập", password: "Mật khẩu", copy: "Sao chép", copied: "Đã chép", soon: "Sắp ra mắt", soonBody: "Demo cho mảng này đang được chuẩn bị. Hãy trao đổi với KAT về bài toán của bạn.", contact: "Liên hệ KAT" },
-  en: { title: "Products KAT has built", filter: "Filter projects by area", all: "All", demo: "Open demo", screenshot: "Demo screenshot", newTab: "opens in a new tab", accounts: "Trial accounts", readOnly: "Sample data, view only.", username: "Username", password: "Password", copy: "Copy", copied: "Copied", soon: "Coming soon", soonBody: "A demo for this area is being prepared. Talk to KAT about the challenge you want to solve.", contact: "Contact KAT" },
+  vi: { title: "Dự án tiêu biểu", filter: "Lọc dự án theo mảng", all: "Tất cả", demo: "Mở demo", screenshot: "Ảnh chụp demo", newTab: "mở trong tab mới", accounts: "Tài khoản dùng thử", readOnly: "Dữ liệu mẫu, chỉ xem.", username: "Tên đăng nhập", password: "Mật khẩu", copy: "Sao chép", copied: "Đã chép", soon: "Sắp ra mắt", soonBody: "Demo cho mảng này đang được chuẩn bị. Hãy trao đổi với KAT về bài toán của bạn.", contact: "Liên hệ KAT" },
+  en: { title: "Featured projects", filter: "Filter projects by area", all: "All", demo: "Open demo", screenshot: "Demo screenshot", newTab: "opens in a new tab", accounts: "Trial accounts", readOnly: "Sample data, view only.", username: "Username", password: "Password", copy: "Copy", copied: "Copied", soon: "Coming soon", soonBody: "A demo for this area is being prepared. Talk to KAT about the challenge you want to solve.", contact: "Contact KAT" },
 } as const;
 
 export const ProjectListView = ({ locale, area }: { locale: Locale; area?: AreaId }) => {

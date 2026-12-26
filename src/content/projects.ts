@@ -13,7 +13,7 @@ export const areas = [
 
 export type AreaId = (typeof areas)[number]["id"];
 
-// points: hai dòng đầu là thứ demo đã có; dòng cuối ("Mở rộng với...") là phần làm thêm khi triển khai, demo CHƯA có.
+// Dự án tiêu biểu: mô tả năng lực KAT ở mảng đó ("KAT xây dựng..."), không phải danh sách tính năng của riêng demo.
 type ProjectCopy = { title: string; description: string; points: string[] };
 // Tài khoản CÔNG KHAI, chỉ xem. Phải khớp prisma/seed-demo.ts trong repo của từng demo.
 // Không bao giờ đưa tài khoản có quyền ghi vào đây.
@@ -30,14 +30,14 @@ export const projects: Project[] = [
     accounts: [{ role: { vi: "Quản trị", en: "Administrator" }, username: "demo", password: "KatDemo2026" }],
     copy: {
       vi: {
-        title: "ASA — Quản lý Job và vận hành dịch vụ",
-        description: "Hệ thống điều hành cho doanh nghiệp dịch vụ, nối liền báo giá, tiến độ, công nợ và lợi nhuận của từng Job.",
-        points: ["Kiểm soát tiến độ, công nợ và lãi lỗ từng Job.", "Tự động hóa hợp đồng, chứng từ và bảng lương.", "Mở rộng với kế toán, hóa đơn điện tử và ký số."],
+        title: "ASA — Quản trị doanh nghiệp dịch vụ",
+        description: "KAT xây dựng hệ thống ERP và CRM theo quy trình riêng của từng doanh nghiệp, từ khách hàng, công việc đến tài chính.",
+        points: ["Quản lý khách hàng, báo giá, hợp đồng và tiến độ.", "Kiểm soát công nợ, dòng tiền, chi phí và lợi nhuận.", "Tích hợp kế toán, hóa đơn điện tử và ký số."],
       },
       en: {
-        title: "ASA — Job and service operations management",
-        description: "An operations system for service businesses that connects quotes, progress, receivables, and profit for every job.",
-        points: ["Control progress, receivables, and profit per job.", "Automate contracts, paperwork, and payroll.", "Extend with accounting, e-invoicing, and e-signing."],
+        title: "ASA — Service business management",
+        description: "KAT builds ERP and CRM systems around each company's own processes, from customers and daily work to finance.",
+        points: ["Manage customers, quotes, contracts, and progress.", "Control receivables, cash flow, costs, and profit.", "Integrate accounting, e-invoicing, and e-signing."],
       },
     },
   },
@@ -53,13 +53,13 @@ export const projects: Project[] = [
     copy: {
       vi: {
         title: "Quản lý trung tâm dạy học",
-        description: "Nền tảng vận hành cho trung tâm và giáo viên dạy riêng, tính học phí và lương từ cùng một dữ liệu điểm danh.",
-        points: ["Quản lý lịch dạy, điểm danh, học phí và lương.", "Báo cáo doanh thu, phân quyền và trợ lý ảo hỗ trợ.", "Mở rộng với thu phí QR, nhắc Zalo và cổng phụ huynh."],
+        description: "KAT phát triển nền tảng quản lý đào tạo, kết nối trung tâm, giáo viên, học viên và phụ huynh trên cùng một hệ thống.",
+        points: ["Tuyển sinh, xếp lịch, điểm danh và theo dõi học tập.", "Tự động tính học phí, lương và thu phí trực tuyến.", "Cổng phụ huynh, nhắc lịch tự động và trợ lý ảo."],
       },
       en: {
         title: "Teaching center management",
-        description: "An operations platform for teaching centers and private teachers, with tuition and salaries calculated from the same attendance data.",
-        points: ["Manage schedules, attendance, tuition, and salaries.", "Revenue reports, permissions, and a virtual assistant.", "Extend with QR payments, Zalo reminders, and a parent portal."],
+        description: "KAT develops education platforms that connect centers, teachers, students, and parents in one system.",
+        points: ["Enrollment, scheduling, attendance, and progress.", "Automated tuition, salaries, and online payments.", "Parent portal, reminders, and a virtual assistant."],
       },
     },
   },
@@ -72,14 +72,14 @@ export const projects: Project[] = [
     accounts: [],
     copy: {
       vi: {
-        title: "Wonders — Cửa hàng giày trực tuyến",
-        description: "Nền tảng bán hàng trực tuyến trọn quy trình, từ tìm kiếm, đặt hàng đến quản lý tồn kho và doanh thu.",
-        points: ["Tìm kiếm, lọc nhanh và đặt hàng không cần tài khoản.", "Quản lý đơn hàng, khuyến mãi và tồn kho theo từng size.", "Mở rộng với SEO, thanh toán online và vận chuyển."],
+        title: "Wonders — Thương mại điện tử",
+        description: "KAT xây dựng website thương mại điện tử giúp doanh nghiệp thu hút khách, bán hàng và vận hành trên một nền tảng.",
+        points: ["Chuẩn SEO, tải nhanh và tối ưu cho điện thoại.", "Thanh toán trực tuyến, vận chuyển và khuyến mãi.", "Quản lý đơn hàng, tồn kho và bán hàng đa kênh."],
       },
       en: {
-        title: "Wonders — Online shoe store",
-        description: "An online sales platform covering the full process, from search and ordering to stock and revenue management. The demo store is in Vietnamese.",
-        points: ["Fast search, filters, and checkout without an account.", "Manage orders, promotions, and stock for every size.", "Extend with SEO, online payments, and shipping."],
+        title: "Wonders — E-commerce",
+        description: "KAT builds e-commerce websites that help businesses attract customers, sell, and run operations on one platform.",
+        points: ["SEO-ready, fast, and optimized for mobile.", "Online payments, shipping, and promotions.", "Manage orders, stock, and multichannel sales."],
       },
     },
   },

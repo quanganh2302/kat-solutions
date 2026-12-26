@@ -29,4 +29,4 @@ The primary conversion goal is a contact request. In V1 the contact page is visu
 
 ## Content integrity
 
-Use only approved text and case studies from the Figma design or material supplied by the owner. Never fabricate client names, numerical results, testimonials, or integration claims.
+Use only approved text and case studies from the Figma design or material supplied by the owner. Project cards are featured projects: their copy describes what KAT can build in that domain and may go beyond the demo (owner decision, 2026-12-26). Never fabricate client names, numerical results, testimonials, or integration claims.
