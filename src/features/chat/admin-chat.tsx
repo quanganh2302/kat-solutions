@@ -2,10 +2,14 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import SendIcon from "@/components/send-icon";
 
 type Conversation = { id: string; email: string | null; locale: string; at: string; preview: string; lastFrom: "user" | "admin"; unread: number };
 type Message = { id: string; from: "user" | "admin"; text: string; at: string };
+type Outgoing = { id: number; chat: string; text: string; state: "sending" | "sent" | "failed" }; // sent = đã lưu, chờ lần tải tới
 type Data = { online: boolean; conversations: Conversation[]; messages: Message[] };
+
+const createOutgoing = (chat: string, text: string): Outgoing => ({ id: Math.random(), chat, text, state: "sending" });
 
 const POLL_MS = 4000;
 const time = (at: string) => new Date(at).toLocaleString("vi-VN", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
@@ -20,6 +24,10 @@ const AdminChat = ({ initialId }: { initialId: string | null }) => {
   const [error, setError] = useState("");
   const listRef = useRef<HTMLDivElement>(null);
   const requestRef = useRef(0);
+  const [outbox, setOutbox] = useState<Outgoing[]>([]);
+  const queue = useRef(Promise.resolve());
+  const sendingTo = useRef<string[]>([]);
+  const selectedRef = useRef(selectedId);
 
   const load = async (id: string | null) => {
     const current = ++requestRef.current;
@@ -28,12 +36,17 @@ const AdminChat = ({ initialId }: { initialId: string | null }) => {
     if (response?.status === 401) return router.refresh(); // Hết phiên: server trả về trang đăng nhập.
     if (!response?.ok) return setError("Mất kết nối. Trang sẽ tự thử lại.");
     setError("");
-    setData(await response.json());
+    const next = await response.json();
+    if (current !== requestRef.current) return;
+    setData(next);
+    setOutbox((all) => all.filter((m) => m.state !== "sent"));
   };
 
   // Chỉ hỏi khi trang đang hiện, để hệ thống biết bạn có thật sự đang xem hay không.
   useEffect(() => {
-    const poll = () => { if (!document.hidden) load(selectedId); };
+    selectedRef.current = selectedId;
+    // Đang gửi vào cuộc này thì để lượt gửi tự tải lại, tránh hiện trùng tin.
+    const poll = () => { if (!document.hidden && !(selectedId && sendingTo.current.includes(selectedId))) load(selectedId); };
     poll();
     const timer = setInterval(poll, POLL_MS);
     document.addEventListener("visibilitychange", poll);
@@ -45,7 +58,8 @@ const AdminChat = ({ initialId }: { initialId: string | null }) => {
   }, [selectedId]);
 
   const messages = data?.messages ?? [];
-  const lastId = messages.at(-1)?.id;
+  const waiting = outbox.filter((m) => m.chat === selectedId);
+  const lastId = waiting.at(-1)?.id ?? messages.at(-1)?.id;
   const unread = data?.conversations.reduce((sum, c) => sum + c.unread, 0) ?? 0;
   const selected = data?.conversations.find((c) => c.id === selectedId);
 
@@ -71,16 +85,41 @@ const AdminChat = ({ initialId }: { initialId: string | null }) => {
     setData((previous) => previous && { ...previous, messages: [] });
   };
 
-  const reply = async () => {
+  const setState = (id: number, state: Outgoing["state"]) => setOutbox((all) => all.map((m) => m.id === id ? { ...m, state } : m));
+
+  // Tin hiện ngay trên màn hình, còn việc lưu chạy lần lượt phía sau.
+  const deliver = ({ id, chat, text }: Outgoing) => {
+    requestRef.current++; // Bỏ kết quả của lần tải đang dở.
+    sendingTo.current.push(chat);
+    queue.current = queue.current.then(async () => {
+      const response = await fetch("/api/admin/chat", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: chat, text }), keepalive: true }).catch(() => null);
+      setState(id, response?.ok ? "sent" : "failed");
+      if (selectedRef.current === chat) await load(chat);
+    }).catch(() => {}).finally(() => {
+      sendingTo.current.splice(sendingTo.current.indexOf(chat), 1);
+    });
+  };
+
+  const reply = () => {
     const text = input.trim();
-    if (!text || busy || !selectedId) return;
-    if (!(await call("POST", { id: selectedId, text }))) return;
+    if (!text || !selectedId) return;
+    const message = createOutgoing(selectedId, text);
     setInput("");
-    await load(selectedId);
+    setOutbox((all) => [...all, message]);
+    deliver(message);
+  };
+
+  const retry = (message: Outgoing) => {
+    setState(message.id, "sending");
+    deliver(message);
   };
 
   const toggle = async () => {
-    if (data && await call("PATCH", { online: !data.online })) await load(selectedId);
+    if (!data) return;
+    requestRef.current++;
+    setData({ ...data, online: !data.online }); // Đổi ngay; nếu lưu lỗi thì lần tải sau trả về trạng thái thật.
+    await call("PATCH", { online: !data.online });
+    await load(selectedId);
   };
 
   const remove = async () => {
@@ -133,6 +172,11 @@ const AdminChat = ({ initialId }: { initialId: string | null }) => {
               <p className={`whitespace-pre-wrap rounded-2xl px-4 py-2.5 leading-6 [overflow-wrap:anywhere] ${m.from === "admin" ? "rounded-br-sm bg-[#fdda0d] text-[#080a12]" : "rounded-bl-sm border border-[#3e445b] bg-[#111520]"}`}>{m.text}</p>
               <p className={`mt-1 text-xs text-[#aab4d6] ${m.from === "admin" ? "text-right" : ""}`}>{time(m.at)}</p>
             </div>)}
+            {data && !messages.length && !waiting.length && <p className="m-auto text-sm text-[#aab4d6]">Đang tải...</p>}
+            {waiting.map((m) => <div key={m.id} className="max-w-[85%] self-end md:max-w-[70%]">
+              <p className="whitespace-pre-wrap rounded-2xl rounded-br-sm bg-[#fdda0d] px-4 py-2.5 leading-6 text-[#080a12] [overflow-wrap:anywhere]">{m.text}</p>
+              <p className="mt-1 text-right text-xs text-[#aab4d6]">{m.state === "failed" ? <button type="button" onClick={() => retry(m)} className="focus-ring cursor-pointer rounded text-xs! text-[#fca5a5] underline underline-offset-4">Chưa gửi được. Gửi lại</button> : "Đang gửi..."}</p>
+            </div>)}
           </div>
           <form onSubmit={(e) => { e.preventDefault(); reply(); }} className="flex shrink-0 items-end gap-2 border-t border-[#3e445b] p-3">
             <textarea rows={1} value={input} maxLength={1000} onChange={(e) => setInput(e.target.value)} onKeyDown={(e) => {
@@ -140,7 +184,7 @@ const AdminChat = ({ initialId }: { initialId: string | null }) => {
               e.preventDefault();
               reply();
             }} aria-label="Nhập câu trả lời" placeholder="Nhập câu trả lời..." className="field-sizing-content max-h-40 min-h-11 min-w-0 flex-1 resize-none rounded-lg border border-[#3e445b] bg-[#111520] px-3 py-2 placeholder:text-[#aab4d6] focus-visible:border-[#fdda0d] focus-visible:outline-1 focus-visible:outline-[#fdda0d]" />
-            <button type="submit" disabled={!input.trim() || busy} className="focus-ring h-11 shrink-0 cursor-pointer rounded-lg bg-[#fdda0d] px-5 font-semibold text-[#080a12] disabled:cursor-not-allowed disabled:opacity-50">Gửi</button>
+            <button type="submit" disabled={!input.trim()} aria-label="Gửi" title="Gửi" className="focus-ring flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-lg bg-[#fdda0d] text-[#080a12] disabled:cursor-not-allowed disabled:opacity-50"><SendIcon /></button>
           </form>
         </>}
       </section>

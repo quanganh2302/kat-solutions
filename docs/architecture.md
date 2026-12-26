@@ -10,6 +10,7 @@
 - Live chat (owner approved, 2026-12-27) is on only when `DATABASE_URL` is set at build time. Without it the widget shows a fixed notice pointing to Contact.
   - Visitor widget: `src/components/chat-widget.tsx` → `/api/chat`. The conversation key (a random UUID) in the visitor's `localStorage` is what gives access to that conversation. Both sides poll every 4 seconds.
   - Owner inbox: `/admin` → `/api/admin/*`, code in `src/features/chat/`, tables in `db/schema.sql`. Sessions are signed with `ADMIN_PASSWORD`, so changing it signs everyone out.
+  - Both sides show a sent message at once and save it in the background, one at a time; a failed one stays on screen with a retry button. Poll results that started before a write are dropped.
   - "On duty" counts only if `/admin` was open in the last 30 minutes, so visitors are not promised a reply when the owner forgets to switch it off.
   - Notification emails go out from the visitor's browser through EmailJS: one per unanswered round, plus one when the visitor leaves an email. An ad blocker can stop them; the message is still in the inbox.
   - Limits: 5 new conversations per hour per IP (stored hashed), 10 messages per minute, 200 per conversation, 5 wrong passwords per 15 minutes.

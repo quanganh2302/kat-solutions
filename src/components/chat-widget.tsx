@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import SendIcon from "@/components/send-icon";
 import { contactEmail } from "@/content/site";
 import { sendEmail } from "@/lib/emailjs";
 import { localizedPath, type Locale } from "@/lib/i18n";
@@ -15,7 +16,7 @@ const content = {
     historyEmpty: "Chưa có cuộc trò chuyện nào.", historyNote: "Lịch sử chỉ lưu trên trình duyệt này, tối đa 20 cuộc trò chuyện.",
     notice: "Trợ lý chat đang được thiết lập nên chưa thể trả lời, và tin nhắn này chưa được gửi tới KAT. Bạn có thể viết cho chúng tôi qua trang Liên hệ.", contact: "Đến trang Liên hệ",
     online: "Chúng tôi đang trực và sẽ trả lời bạn ngay tại đây.", offline: "Hiện chưa có người trực. Bạn cứ nhắn và để lại email, chúng tôi sẽ trả lời sau.",
-    emailLabel: "Email để nhận trả lời", emailSave: "Lưu", emailSaved: "Đã lưu email. Chúng tôi sẽ trả lời tại đây hoặc qua email.",
+    emailLabel: "Email để nhận trả lời", emailSave: "Lưu", emailSaving: "Đang lưu...", retry: "Chưa gửi được. Gửi lại", emailSaved: "Đã lưu email. Chúng tôi sẽ trả lời tại đây hoặc qua email.",
     failed: "Chưa gửi được. Bạn thử lại sau ít phút hoặc viết cho chúng tôi qua trang Liên hệ.", privacy: "Nội dung chat được lưu lại để KAT Solutions tư vấn cho bạn.", unread: "có tin nhắn mới", historyNoteLive: "Danh sách này chỉ hiện trên trình duyệt bạn đang dùng, tối đa 20 cuộc trò chuyện.",
   },
   en: {
@@ -24,7 +25,7 @@ const content = {
     historyEmpty: "No conversations yet.", historyNote: "History is saved in this browser only, up to 20 conversations.",
     notice: "The chat assistant is still being set up, so it cannot reply yet and this message has not been sent to KAT. You can write to us through the Contact page.", contact: "Go to the Contact page",
     online: "We are here and will reply to you right in this chat.", offline: "No one is available right now. Leave a message and your email, and we will get back to you.",
-    emailLabel: "Email for our reply", emailSave: "Save", emailSaved: "Email saved. We will reply here or by email.",
+    emailLabel: "Email for our reply", emailSave: "Save", emailSaving: "Saving...", retry: "Not sent. Try again", emailSaved: "Email saved. We will reply here or by email.",
     failed: "We could not send this. Please try again in a few minutes or use the Contact page.", privacy: "This chat is saved so KAT Solutions can advise you.", unread: "new message", historyNoteLive: "This list only appears in the browser you are using, up to 20 conversations.",
   },
 } as const;
@@ -34,6 +35,8 @@ type Message = { from: "user" | "admin"; text: string } | { from: "notice" };
 // id = thời điểm bắt đầu. key có khi cuộc trò chuyện nằm trên server; seen = số tin của KAT mà khách đã xem.
 type Conversation = { id: number; messages: Message[]; key?: string; hasEmail?: boolean; seen?: number };
 type Snapshot = { key: string; online: boolean; hasEmail: boolean; messages: Message[]; notify?: { id: string; email: string | null; text: string } };
+// Tin đã hiện trên màn hình nhưng server chưa xác nhận. chat = id cuộc trò chuyện, key có khi cuộc đó đã nằm trên server.
+type Outgoing = { id: number; chat: number; key?: string; text: string; failed?: boolean };
 type Store = { activeId: number | null; conversations: Conversation[] }; // mới nhất trước
 
 const STORAGE_KEY = "kat-chat";
@@ -66,7 +69,8 @@ const put = ({ activeId, conversations }: Store, next: Conversation, activate = 
 const adminCount = (c?: Conversation) => c?.messages.filter((m) => m.from === "admin").length ?? 0;
 
 const request = async (method: "POST" | "PATCH", body: object): Promise<Snapshot | null> => {
-  const response = await fetch("/api/chat", { method, headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }).catch(() => null);
+  // keepalive: khách vừa gửi xong đã đóng trang thì tin vẫn tới nơi.
+  const response = await fetch("/api/chat", { method, headers: { "Content-Type": "application/json" }, body: JSON.stringify(body), keepalive: true }).catch(() => null);
   return response?.ok ? response.json() : null;
 };
 
@@ -86,6 +90,8 @@ const addMessage = ({ activeId, conversations }: Store, text: string): Store => 
   return put({ activeId, conversations }, next, true);
 };
 
+const createOutgoing = (text: string, chat: number | null, key?: string): Outgoing => ({ id: Math.random(), chat: chat ?? Date.now(), key, text });
+
 const iconButton = "focus-ring flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-lg transition-colors duration-300 enabled:hover:bg-[#202944] enabled:hover:text-[#fdda0d] disabled:cursor-not-allowed disabled:opacity-40";
 const icon = { width: 20, height: 20, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 2, strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": true } as const;
 
@@ -96,18 +102,26 @@ const ChatWidget = ({ locale, live }: { locale: Locale; live: boolean }) => {
   const [showHistory, setShowHistory] = useState(false);
   const [input, setInput] = useState("");
   const [online, setOnline] = useState<boolean | null>(null);
-  const [status, setStatus] = useState<"idle" | "sending" | "failed">("idle");
+  const [outbox, setOutbox] = useState<Outgoing[]>([]);
+  const [emailStatus, setEmailStatus] = useState<"idle" | "saving" | "failed">("idle");
   // Khung chat luôn đóng lúc mới tải nên đọc localStorage ở đây không gây lệch hydration.
   const [store, setStore] = useState(loadStore);
   const launcherRef = useRef<HTMLButtonElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
   const wasOpen = useRef(false);
+  const queue = useRef(Promise.resolve());
+  const queued = useRef(0);
+  const version = useRef(0); // Tăng mỗi lần ghi, để bỏ kết quả hỏi định kỳ đã cũ.
+  const keys = useRef(new Map<number, string>());
+  const notifying = useRef(false);
 
   const active = store.conversations.find((c) => c.id === store.activeId);
 
   const activeKey = active?.key;
   const activeId = active?.id;
+  const waiting = outbox.filter((m) => m.chat === store.activeId);
+  const messages: (Message & { outgoing?: Outgoing })[] = [...(active?.messages ?? []), ...waiting.map((outgoing) => ({ from: "user" as const, text: outgoing.text, outgoing }))];
   const unread = adminCount(active) > (active?.seen ?? 0);
 
   const update = (next: Store) => {
@@ -116,14 +130,14 @@ const ChatWidget = ({ locale, live }: { locale: Locale; live: boolean }) => {
   };
 
   // Server là bản gốc: mỗi lần nhận về thì thay toàn bộ tin nhắn của cuộc trò chuyện.
-  const receive = (id: number, { key, online, hasEmail, messages }: Snapshot, { activate = false, seen = true } = {}) => {
+  const receive = (id: number, { key, online, hasEmail, messages }: Snapshot, { create = false, seen = true } = {}) => {
     setOnline(online);
     setStore((previous) => {
       const old = previous.conversations.find((c) => c.id === id);
-      if (!old && !activate) return previous;
+      if (!old && !create) return previous;
       const next: Conversation = { id, key, hasEmail, messages, seen: seen ? adminCount({ id, messages }) : old?.seen };
-      if (JSON.stringify(old) === JSON.stringify(next) && !activate) return previous; // Không đổi thì không cuộn lại khung chat.
-      const store = put(previous, next, activate);
+      if (JSON.stringify(old) === JSON.stringify(next)) return previous; // Không đổi thì không cuộn lại khung chat.
+      const store = put(previous, next);
       saveStore(store);
       return store;
     });
@@ -135,11 +149,12 @@ const ChatWidget = ({ locale, live }: { locale: Locale; live: boolean }) => {
     if (!live || (!open && !activeKey)) return;
     let stopped = false;
     const poll = async () => {
-      if (document.hidden) return;
+      if (document.hidden || queued.current) return;
+      const started = version.current;
       const response = await fetch("/api/chat", { headers: activeKey ? { "x-chat-key": activeKey } : {}, cache: "no-store" }).catch(() => null);
       if (stopped || !response?.ok) return;
       const data = await response.json();
-      if (stopped) return;
+      if (stopped || started !== version.current) return;
       if (activeKey && activeId) receive(activeId, data, { seen: open });
       else setOnline(data.online);
     };
@@ -179,34 +194,62 @@ const ChatWidget = ({ locale, live }: { locale: Locale; live: boolean }) => {
 
   useEffect(() => {
     if (listRef.current) listRef.current.scrollTop = listRef.current.scrollHeight;
-  }, [active, open, showHistory]);
+  }, [active, outbox, open, showHistory]);
 
-  const send = async () => {
-    const text = input.trim();
-    if (!text || status === "sending") return;
-    inputRef.current?.focus();
-    if (!live) {
-      update(addMessage(store, text));
-      setInput("");
-      return;
-    }
-    setStatus("sending");
-    const data = await request("POST", { key: activeKey, text, locale });
-    setStatus(data ? "idle" : "failed");
-    if (!data) return; // Giữ nguyên chữ khách đã gõ để gửi lại.
-    // Key khác nghĩa là server mở cuộc trò chuyện mới (lần đầu, hoặc cuộc cũ đã bị xoá).
-    receive(activeId && data.key === activeKey ? activeId : Date.now(), data, { activate: true });
-    setInput("");
-    await notifyOwner(data);
+  // Ghi lần lượt: giữ đúng thứ tự tin, và tin thứ hai của cuộc mới chờ được key từ tin đầu.
+  const enqueue = (job: () => Promise<void>) => {
+    queued.current++;
+    queue.current = queue.current.then(async () => {
+      version.current++;
+      await job();
+    }).catch(() => {}).finally(() => {
+      version.current++;
+      queued.current--;
+    });
   };
 
-  const saveEmail = async (email: string) => {
+  const deliver = (message: Outgoing) => enqueue(async () => {
+    const data = await request("POST", { key: keys.current.get(message.chat) ?? message.key, text: message.text, locale });
+    if (!data) {
+      setOutbox((all) => all.map((m) => m.id === message.id ? { ...m, failed: true } : m));
+      return;
+    }
+    keys.current.set(message.chat, data.key);
+    setOutbox((all) => all.filter((m) => m.id !== message.id));
+    // Key đổi nghĩa là cuộc cũ đã bị xoá trên server: cuộc mới thay chỗ của nó.
+    receive(message.chat, data, { create: true });
+    if (notifying.current) return; // Đang gửi mail cho tin trước, link trong mail mở cùng cuộc trò chuyện.
+    notifying.current = true;
+    notifyOwner(data).finally(() => { notifying.current = false; });
+  });
+
+  const send = () => {
+    const text = input.trim();
+    if (!text) return;
+    inputRef.current?.focus();
+    setInput("");
+    if (!live) return update(addMessage(store, text));
+    const message = createOutgoing(text, store.activeId, activeKey);
+    setStore((previous) => ({ ...previous, activeId: message.chat }));
+    setOutbox((all) => [...all, message]); // Hiện ngay, lưu lên server sau.
+    deliver(message);
+  };
+
+  const retry = (message: Outgoing) => {
+    setOutbox((all) => all.map((m) => m.id === message.id ? { ...m, failed: false } : m));
+    deliver(message);
+  };
+
+  const saveEmail = (email: string) => {
     if (!activeId) return;
-    const data = await request("PATCH", { key: activeKey, email });
-    setStatus(data ? "idle" : "failed");
-    if (!data) return;
-    receive(activeId, data);
-    await notifyOwner(data);
+    setEmailStatus("saving");
+    enqueue(async () => {
+      const data = await request("PATCH", { key: activeKey, email });
+      setEmailStatus(data ? "idle" : "failed");
+      if (!data) return;
+      receive(activeId, data);
+      notifyOwner(data);
+    });
   };
 
   const startNew = () => {
@@ -237,7 +280,7 @@ const ChatWidget = ({ locale, live }: { locale: Locale; live: boolean }) => {
           <button type="button" onClick={() => setShowHistory(!showHistory)} aria-pressed={showHistory} aria-label={t.history} title={t.history} className={`${iconButton} ${showHistory ? "bg-[#202944] text-[#fdda0d]" : ""}`}>
             <svg {...icon}><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8M3 3v5h5m4-1v5l4 2" /></svg>
           </button>
-          <button type="button" onClick={startNew} disabled={!showHistory && !active} aria-label={t.newChat} title={t.newChat} className={iconButton}>
+          <button type="button" onClick={startNew} disabled={!showHistory && !messages.length} aria-label={t.newChat} title={t.newChat} className={iconButton}>
             <svg {...icon}><path d="M21 11.5c0 4.4-4 8-9 8-1 0-2-.1-2.9-.4L4 21l1.3-3.7A7.5 7.5 0 0 1 3 11.5c0-4.4 4-8 9-8s9 3.6 9 8ZM12 8.5v6m-3-3h6" /></svg>
           </button>
           <button type="button" onClick={() => setExpanded(!expanded)} aria-pressed={expanded} aria-label={expanded ? t.shrink : t.expand} title={expanded ? t.shrink : t.expand} className={`${iconButton} max-sm:hidden`}>
@@ -264,21 +307,25 @@ const ChatWidget = ({ locale, live }: { locale: Locale; live: boolean }) => {
         <div ref={listRef} role="log" aria-live="polite" aria-label={t.title} tabIndex={0} className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto overscroll-contain p-4 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#fdda0d]">
           <p className={botBubble}>{t.greeting}</p>
           {live && online !== null && <p className="flex items-start gap-2 text-xs leading-[18px] text-[#aab4d6]"><span aria-hidden="true" className={`mt-[5px] size-2 shrink-0 rounded-full ${online ? "bg-[#4ade80]" : "bg-[#868da6]"}`} />{online ? t.online : t.offline}</p>}
-          {active?.messages.map((message, index) => message.from === "user"
-            ? <p key={index} className={`${bubble} self-end rounded-br-sm bg-[#fdda0d] text-[#080a12]`}>{message.text}</p>
+          {messages.map((message, index) => message.from === "user"
+            ? <div key={index} className="flex max-w-[85%] flex-col items-end self-end">
+              {/* Chỉ mờ đi khi server trả lời chậm hơn 0,7 giây. */}
+              <p className={`${bubble} max-w-full! rounded-br-sm bg-[#fdda0d] text-[#080a12] ${message.outgoing && !message.outgoing.failed ? "opacity-60 transition-opacity delay-700 duration-300 starting:opacity-100" : ""}`}>{message.text}</p>
+              {message.outgoing?.failed && <button type="button" onClick={() => retry(message.outgoing!)} className="focus-ring mt-1 cursor-pointer rounded text-xs! leading-[18px] text-[#fca5a5] underline underline-offset-4">{t.retry}</button>}
+            </div>
             : message.from === "admin" ? <p key={index} className={botBubble}>{message.text}</p>
             : <div key={index} className={botBubble}>
               <p>{t.notice}</p>
               <Link href={localizedPath(locale, "/contact")} onClick={() => setOpen(false)} className="focus-ring mt-2 inline-block font-semibold text-[#fdda0d] underline underline-offset-4">{t.contact}</Link>
             </div>)}
-          {live && activeKey && (active.hasEmail ? <p className="text-xs leading-[18px] text-[#aab4d6]">{t.emailSaved}</p> : online === false && <form onSubmit={(e) => { e.preventDefault(); saveEmail(String(new FormData(e.currentTarget).get("email"))); }} className="rounded-2xl border border-[#3e445b] bg-[#0a1128] p-3.5">
+          {live && active?.key && (active.hasEmail ? <p className="text-xs leading-[18px] text-[#aab4d6]">{t.emailSaved}</p> : online === false && <form onSubmit={(e) => { e.preventDefault(); saveEmail(String(new FormData(e.currentTarget).get("email"))); }} className="rounded-2xl border border-[#3e445b] bg-[#0a1128] p-3.5">
             <label className="block text-sm font-medium" htmlFor="chat-email">{t.emailLabel}</label>
             <div className="mt-2 flex gap-2">
               <input id="chat-email" name="email" type="email" required maxLength={200} autoComplete="email" placeholder="name@company.com" className="h-11 min-w-0 flex-1 rounded-lg border border-[#3e445b] bg-[#080a12] px-3 placeholder:text-[#aab4d6] focus-visible:border-[#fdda0d] focus-visible:outline-1 focus-visible:outline-[#fdda0d]" />
-              <button type="submit" className="focus-ring h-11 shrink-0 cursor-pointer rounded-lg border border-[#fdda0d] px-4 text-sm! font-semibold! text-[#fdda0d]">{t.emailSave}</button>
+              <button type="submit" disabled={emailStatus === "saving"} className="focus-ring h-11 shrink-0 cursor-pointer rounded-lg border border-[#fdda0d] px-4 text-sm! font-semibold! text-[#fdda0d] disabled:cursor-wait disabled:opacity-60">{emailStatus === "saving" ? t.emailSaving : t.emailSave}</button>
             </div>
           </form>)}
-          {status === "failed" && <p role="alert" className="text-sm leading-[21px] text-[#fca5a5]">{t.failed} <Link href={localizedPath(locale, "/contact")} onClick={() => setOpen(false)} className="focus-ring underline underline-offset-4">{t.contact}</Link></p>}
+          {(emailStatus === "failed" || waiting.some((m) => m.failed)) && <p role="alert" className="text-sm leading-[21px] text-[#fca5a5]">{t.failed} <Link href={localizedPath(locale, "/contact")} onClick={() => setOpen(false)} className="focus-ring underline underline-offset-4">{t.contact}</Link></p>}
         </div>
         <form onSubmit={(e) => { e.preventDefault(); send(); }} className="flex shrink-0 items-end gap-2 border-t border-[#3e445b] bg-[#0a1128] p-3">
           <textarea ref={inputRef} rows={1} value={input} maxLength={1000} onChange={(e) => setInput(e.target.value)} onKeyDown={(e) => {
@@ -286,7 +333,7 @@ const ChatWidget = ({ locale, live }: { locale: Locale; live: boolean }) => {
             e.preventDefault();
             send();
           }} aria-label={t.placeholder} placeholder={t.placeholder} className="field-sizing-content max-h-32 min-h-11 min-w-0 flex-1 resize-none rounded-lg border border-[#3e445b] bg-[#080a12] px-3 py-2 placeholder:text-[#aab4d6] focus-visible:border-[#fdda0d] focus-visible:outline-1 focus-visible:outline-[#fdda0d]" />
-          <button type="submit" disabled={!input.trim() || status === "sending"} className="focus-ring h-11 shrink-0 cursor-pointer rounded-lg bg-[#fdda0d] px-4 text-sm! font-semibold! text-[#080a12] transition-opacity duration-300 disabled:cursor-not-allowed disabled:opacity-50">{t.send}</button>
+          <button type="submit" disabled={!input.trim()} aria-label={t.send} title={t.send} className="focus-ring flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-lg bg-[#fdda0d] text-[#080a12] transition-opacity duration-300 disabled:cursor-not-allowed disabled:opacity-50"><SendIcon /></button>
         </form>
         {live && <p className="shrink-0 bg-[#0a1128] px-3 pb-3 text-xs leading-[18px] text-[#aab4d6]">{t.privacy}</p>}
       </>}
