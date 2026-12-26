@@ -4,6 +4,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import { contactEmail } from "@/content/site";
+import { sendEmail } from "@/lib/emailjs";
 import { localizedPath, type Locale } from "@/lib/i18n";
 
 const content = {
@@ -12,25 +14,33 @@ const content = {
     placeholder: "Nhập tin nhắn...", send: "Gửi", newChat: "Cuộc trò chuyện mới", history: "Lịch sử trò chuyện", expand: "Phóng to", shrink: "Thu nhỏ",
     historyEmpty: "Chưa có cuộc trò chuyện nào.", historyNote: "Lịch sử chỉ lưu trên trình duyệt này, tối đa 20 cuộc trò chuyện.",
     notice: "Trợ lý chat đang được thiết lập nên chưa thể trả lời, và tin nhắn này chưa được gửi tới KAT. Bạn có thể viết cho chúng tôi qua trang Liên hệ.", contact: "Đến trang Liên hệ",
+    online: "Chúng tôi đang trực và sẽ trả lời bạn ngay tại đây.", offline: "Hiện chưa có người trực. Bạn cứ nhắn và để lại email, chúng tôi sẽ trả lời sau.",
+    emailLabel: "Email để nhận trả lời", emailSave: "Lưu", emailSaved: "Đã lưu email. Chúng tôi sẽ trả lời tại đây hoặc qua email.",
+    failed: "Chưa gửi được. Bạn thử lại sau ít phút hoặc viết cho chúng tôi qua trang Liên hệ.", privacy: "Nội dung chat được lưu lại để KAT Solutions tư vấn cho bạn.", unread: "có tin nhắn mới", historyNoteLive: "Danh sách này chỉ hiện trên trình duyệt bạn đang dùng, tối đa 20 cuộc trò chuyện.",
   },
   en: {
     open: "Open chat", close: "Close chat", title: "Chat with KAT", greeting: "Hello! What would you like to discuss with KAT Solutions?",
     placeholder: "Type a message...", send: "Send", newChat: "New conversation", history: "Conversation history", expand: "Expand", shrink: "Shrink",
     historyEmpty: "No conversations yet.", historyNote: "History is saved in this browser only, up to 20 conversations.",
     notice: "The chat assistant is still being set up, so it cannot reply yet and this message has not been sent to KAT. You can write to us through the Contact page.", contact: "Go to the Contact page",
+    online: "We are here and will reply to you right in this chat.", offline: "No one is available right now. Leave a message and your email, and we will get back to you.",
+    emailLabel: "Email for our reply", emailSave: "Save", emailSaved: "Email saved. We will reply here or by email.",
+    failed: "We could not send this. Please try again in a few minutes or use the Contact page.", privacy: "This chat is saved so KAT Solutions can advise you.", unread: "new message", historyNoteLive: "This list only appears in the browser you are using, up to 20 conversations.",
   },
 } as const;
 
 // "notice" không lưu chữ: hiển thị theo ngôn ngữ của trang đang mở.
-type Message = { from: "user"; text: string } | { from: "notice" };
-type Conversation = { id: number; messages: Message[] }; // id = thời điểm bắt đầu
+type Message = { from: "user" | "admin"; text: string } | { from: "notice" };
+// id = thời điểm bắt đầu. key có khi cuộc trò chuyện nằm trên server; seen = số tin của KAT mà khách đã xem.
+type Conversation = { id: number; messages: Message[]; key?: string; hasEmail?: boolean; seen?: number };
+type Snapshot = { key: string; online: boolean; hasEmail: boolean; messages: Message[]; notify?: { id: string; email: string | null; text: string } };
 type Store = { activeId: number | null; conversations: Conversation[] }; // mới nhất trước
 
 const STORAGE_KEY = "kat-chat";
 const MAX_CONVERSATIONS = 20;
 const EMPTY: Store = { activeId: null, conversations: [] };
 
-const isMessage = (m: Partial<{ from: string; text: unknown }> | null) => m?.from === "notice" || (m?.from === "user" && typeof m.text === "string");
+const isMessage = (m: Partial<{ from: string; text: unknown }> | null) => m?.from === "notice" || ((m?.from === "user" || m?.from === "admin") && typeof m.text === "string");
 const isConversation = (c: Partial<Conversation> | null) => Number.isFinite(c?.id) && Array.isArray(c?.messages) && c.messages[0]?.from === "user" && c.messages.every(isMessage);
 
 const loadStore = (): Store => {
@@ -44,24 +54,49 @@ const loadStore = (): Store => {
   }
 };
 
-// Chưa nối chatbot: luôn trả về một thông báo cố định. Khi có bot thật, thay hàm này bằng lời gọi Route Handler.
+const saveStore = (store: Store) => {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(store));
+  } catch {} // Không lưu được thì vẫn chat được đến khi tải lại trang.
+};
+
+const put = ({ activeId, conversations }: Store, next: Conversation, activate = false): Store =>
+  ({ activeId: activate ? next.id : activeId, conversations: [next, ...conversations.filter((c) => c.id !== next.id)].slice(0, MAX_CONVERSATIONS) });
+
+const adminCount = (c?: Conversation) => c?.messages.filter((m) => m.from === "admin").length ?? 0;
+
+const request = async (method: "POST" | "PATCH", body: object): Promise<Snapshot | null> => {
+  const response = await fetch("/api/chat", { method, headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }).catch(() => null);
+  return response?.ok ? response.json() : null;
+};
+
+// Mail báo đi từ trình duyệt của khách, giống biểu mẫu liên hệ. Gửi được mới đánh dấu, để lần sau còn thử lại.
+const notifyOwner = async ({ key, notify }: Snapshot) => {
+  if (!notify) return;
+  const message = `[KAT Chat]\n${notify.text}\n\n${notify.email ? `Email của khách: ${notify.email}` : "Khách chưa để lại email."}\nTrả lời tại: ${window.location.origin}/admin?c=${notify.id}`;
+  if (await sendEmail({ name: "khách chat trên web KAT", email: notify.email ?? contactEmail, message })) await request("PATCH", { key, notified: true });
+};
+
+// Chưa bật chat trực tiếp (không có database): trả về một thông báo cố định.
 const getReply = (): Message => ({ from: "notice" });
 
 const addMessage = ({ activeId, conversations }: Store, text: string): Store => {
   const active = conversations.find((c) => c.id === activeId) ?? { id: Date.now(), messages: [] };
   const next: Conversation = { ...active, messages: [...active.messages, { from: "user", text }, getReply()] };
-  return { activeId: next.id, conversations: [next, ...conversations.filter((c) => c.id !== next.id)].slice(0, MAX_CONVERSATIONS) };
+  return put({ activeId, conversations }, next, true);
 };
 
 const iconButton = "focus-ring flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-lg transition-colors duration-300 enabled:hover:bg-[#202944] enabled:hover:text-[#fdda0d] disabled:cursor-not-allowed disabled:opacity-40";
 const icon = { width: 20, height: 20, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 2, strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": true } as const;
 
-const ChatWidget = ({ locale }: { locale: Locale }) => {
+const ChatWidget = ({ locale, live }: { locale: Locale; live: boolean }) => {
   const t = content[locale];
   const [open, setOpen] = useState(false);
   const [expanded, setExpanded] = useState(false);
   const [showHistory, setShowHistory] = useState(false);
   const [input, setInput] = useState("");
+  const [online, setOnline] = useState<boolean | null>(null);
+  const [status, setStatus] = useState<"idle" | "sending" | "failed">("idle");
   // Khung chat luôn đóng lúc mới tải nên đọc localStorage ở đây không gây lệch hydration.
   const [store, setStore] = useState(loadStore);
   const launcherRef = useRef<HTMLButtonElement>(null);
@@ -71,12 +106,52 @@ const ChatWidget = ({ locale }: { locale: Locale }) => {
 
   const active = store.conversations.find((c) => c.id === store.activeId);
 
+  const activeKey = active?.key;
+  const activeId = active?.id;
+  const unread = adminCount(active) > (active?.seen ?? 0);
+
   const update = (next: Store) => {
     setStore(next);
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
-    } catch {} // Không lưu được thì vẫn chat được đến khi tải lại trang.
+    saveStore(next);
   };
+
+  // Server là bản gốc: mỗi lần nhận về thì thay toàn bộ tin nhắn của cuộc trò chuyện.
+  const receive = (id: number, { key, online, hasEmail, messages }: Snapshot, { activate = false, seen = true } = {}) => {
+    setOnline(online);
+    setStore((previous) => {
+      const old = previous.conversations.find((c) => c.id === id);
+      if (!old && !activate) return previous;
+      const next: Conversation = { id, key, hasEmail, messages, seen: seen ? adminCount({ id, messages }) : old?.seen };
+      if (JSON.stringify(old) === JSON.stringify(next) && !activate) return previous; // Không đổi thì không cuộn lại khung chat.
+      const store = put(previous, next, activate);
+      saveStore(store);
+      return store;
+    });
+  };
+
+  // Mở khung: hỏi mỗi 4 giây. Đóng khung: mỗi 30 giây, chỉ khi đang có cuộc trò chuyện.
+  // ponytail: hỏi định kỳ, đổi sang kênh đẩy (SSE/WebSocket) nếu lượng khách lớn.
+  useEffect(() => {
+    if (!live || (!open && !activeKey)) return;
+    let stopped = false;
+    const poll = async () => {
+      if (document.hidden) return;
+      const response = await fetch("/api/chat", { headers: activeKey ? { "x-chat-key": activeKey } : {}, cache: "no-store" }).catch(() => null);
+      if (stopped || !response?.ok) return;
+      const data = await response.json();
+      if (stopped) return;
+      if (activeKey && activeId) receive(activeId, data, { seen: open });
+      else setOnline(data.online);
+    };
+    poll();
+    const timer = setInterval(poll, open ? 4000 : 30000);
+    document.addEventListener("visibilitychange", poll);
+    return () => {
+      stopped = true;
+      clearInterval(timer);
+      document.removeEventListener("visibilitychange", poll);
+    };
+  }, [live, open, activeKey, activeId]);
 
   // Đồng bộ giữa các tab để tab này không ghi đè cuộc trò chuyện của tab kia.
   useEffect(() => {
@@ -106,12 +181,32 @@ const ChatWidget = ({ locale }: { locale: Locale }) => {
     if (listRef.current) listRef.current.scrollTop = listRef.current.scrollHeight;
   }, [active, open, showHistory]);
 
-  const send = () => {
+  const send = async () => {
     const text = input.trim();
-    if (!text) return;
-    update(addMessage(store, text));
-    setInput("");
+    if (!text || status === "sending") return;
     inputRef.current?.focus();
+    if (!live) {
+      update(addMessage(store, text));
+      setInput("");
+      return;
+    }
+    setStatus("sending");
+    const data = await request("POST", { key: activeKey, text, locale });
+    setStatus(data ? "idle" : "failed");
+    if (!data) return; // Giữ nguyên chữ khách đã gõ để gửi lại.
+    // Key khác nghĩa là server mở cuộc trò chuyện mới (lần đầu, hoặc cuộc cũ đã bị xoá).
+    receive(activeId && data.key === activeKey ? activeId : Date.now(), data, { activate: true });
+    setInput("");
+    await notifyOwner(data);
+  };
+
+  const saveEmail = async (email: string) => {
+    if (!activeId) return;
+    const data = await request("PATCH", { key: activeKey, email });
+    setStatus(data ? "idle" : "failed");
+    if (!data) return;
+    receive(activeId, data);
+    await notifyOwner(data);
   };
 
   const startNew = () => {
@@ -124,11 +219,12 @@ const ChatWidget = ({ locale }: { locale: Locale }) => {
   const botBubble = `${bubble} self-start rounded-bl-sm border border-[#3e445b] bg-[#0a1128] text-[#d0d9fb]`;
 
   return <div lang={locale}>
-    <button ref={launcherRef} type="button" onClick={() => { setShowHistory(false); setOpen(true); }} aria-label={t.open} title={t.open} aria-haspopup="dialog" aria-expanded={open} className={`focus-ring fixed bottom-5 right-5 z-40 size-14 cursor-pointer items-center justify-center rounded-full border-2 border-[#080a12] bg-[#fdda0d] text-[#080a12] shadow-[0_8px_24px_rgba(3,5,10,.45)] motion-safe:transition-transform motion-safe:duration-300 motion-safe:hover:scale-105 sm:bottom-6 sm:right-6 ${open ? "hidden" : "flex"}`}>
+    <button ref={launcherRef} type="button" onClick={() => { setShowHistory(false); setOpen(true); }} aria-label={unread ? `${t.open}, ${t.unread}` : t.open} title={t.open} aria-haspopup="dialog" aria-expanded={open} className={`focus-ring fixed bottom-5 right-5 z-40 size-14 cursor-pointer items-center justify-center rounded-full border-2 border-[#080a12] bg-[#fdda0d] text-[#080a12] shadow-[0_8px_24px_rgba(3,5,10,.45)] motion-safe:transition-transform motion-safe:duration-300 motion-safe:hover:scale-105 sm:bottom-6 sm:right-6 ${open ? "hidden" : "flex"}`}>
       <svg width="28" height="28" viewBox="0 0 24 24" aria-hidden>
         <path fill="currentColor" d="M12 3C6.5 3 2 6.8 2 11.5c0 2.5 1.3 4.8 3.4 6.3-.1 1.2-.6 2.3-1.4 3.2 1.9-.1 3.6-.8 4.9-1.8 1 .2 2 .3 3.1.3 5.5 0 10-3.6 10-8S17.5 3 12 3Z" />
         <path stroke="#fdda0d" strokeWidth="2.5" strokeLinecap="round" d="M8 11.5h0M12 11.5h0M16 11.5h0" />
       </svg>
+      {unread && <span aria-hidden="true" className="absolute -right-0.5 -top-0.5 size-4 rounded-full border-2 border-[#080a12] bg-[#ef4444]" />}
     </button>
 
     {/* z-40 và chừa 64px phía trên: luôn nằm dưới header dính (z-50). */}
@@ -163,16 +259,26 @@ const ChatWidget = ({ locale }: { locale: Locale }) => {
             </button>
           </li>)}
         </ul>
-        <p className="shrink-0 border-t border-[#3e445b] px-4 py-3 text-xs leading-[18px] text-[#aab4d6]">{t.historyNote}</p>
+        <p className="shrink-0 border-t border-[#3e445b] px-4 py-3 text-xs leading-[18px] text-[#aab4d6]">{live ? t.historyNoteLive : t.historyNote}</p>
       </> : <>
         <div ref={listRef} role="log" aria-live="polite" aria-label={t.title} tabIndex={0} className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto overscroll-contain p-4 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#fdda0d]">
           <p className={botBubble}>{t.greeting}</p>
+          {live && online !== null && <p className="flex items-start gap-2 text-xs leading-[18px] text-[#aab4d6]"><span aria-hidden="true" className={`mt-[5px] size-2 shrink-0 rounded-full ${online ? "bg-[#4ade80]" : "bg-[#868da6]"}`} />{online ? t.online : t.offline}</p>}
           {active?.messages.map((message, index) => message.from === "user"
             ? <p key={index} className={`${bubble} self-end rounded-br-sm bg-[#fdda0d] text-[#080a12]`}>{message.text}</p>
+            : message.from === "admin" ? <p key={index} className={botBubble}>{message.text}</p>
             : <div key={index} className={botBubble}>
               <p>{t.notice}</p>
               <Link href={localizedPath(locale, "/contact")} onClick={() => setOpen(false)} className="focus-ring mt-2 inline-block font-semibold text-[#fdda0d] underline underline-offset-4">{t.contact}</Link>
             </div>)}
+          {live && activeKey && (active.hasEmail ? <p className="text-xs leading-[18px] text-[#aab4d6]">{t.emailSaved}</p> : online === false && <form onSubmit={(e) => { e.preventDefault(); saveEmail(String(new FormData(e.currentTarget).get("email"))); }} className="rounded-2xl border border-[#3e445b] bg-[#0a1128] p-3.5">
+            <label className="block text-sm font-medium" htmlFor="chat-email">{t.emailLabel}</label>
+            <div className="mt-2 flex gap-2">
+              <input id="chat-email" name="email" type="email" required maxLength={200} autoComplete="email" placeholder="name@company.com" className="h-11 min-w-0 flex-1 rounded-lg border border-[#3e445b] bg-[#080a12] px-3 placeholder:text-[#aab4d6] focus-visible:border-[#fdda0d] focus-visible:outline-1 focus-visible:outline-[#fdda0d]" />
+              <button type="submit" className="focus-ring h-11 shrink-0 cursor-pointer rounded-lg border border-[#fdda0d] px-4 text-sm! font-semibold! text-[#fdda0d]">{t.emailSave}</button>
+            </div>
+          </form>)}
+          {status === "failed" && <p role="alert" className="text-sm leading-[21px] text-[#fca5a5]">{t.failed} <Link href={localizedPath(locale, "/contact")} onClick={() => setOpen(false)} className="focus-ring underline underline-offset-4">{t.contact}</Link></p>}
         </div>
         <form onSubmit={(e) => { e.preventDefault(); send(); }} className="flex shrink-0 items-end gap-2 border-t border-[#3e445b] bg-[#0a1128] p-3">
           <textarea ref={inputRef} rows={1} value={input} maxLength={1000} onChange={(e) => setInput(e.target.value)} onKeyDown={(e) => {
@@ -180,17 +286,19 @@ const ChatWidget = ({ locale }: { locale: Locale }) => {
             e.preventDefault();
             send();
           }} aria-label={t.placeholder} placeholder={t.placeholder} className="field-sizing-content max-h-32 min-h-11 min-w-0 flex-1 resize-none rounded-lg border border-[#3e445b] bg-[#080a12] px-3 py-2 placeholder:text-[#aab4d6] focus-visible:border-[#fdda0d] focus-visible:outline-1 focus-visible:outline-[#fdda0d]" />
-          <button type="submit" disabled={!input.trim()} className="focus-ring h-11 shrink-0 cursor-pointer rounded-lg bg-[#fdda0d] px-4 text-sm! font-semibold! text-[#080a12] transition-opacity duration-300 disabled:cursor-not-allowed disabled:opacity-50">{t.send}</button>
+          <button type="submit" disabled={!input.trim() || status === "sending"} className="focus-ring h-11 shrink-0 cursor-pointer rounded-lg bg-[#fdda0d] px-4 text-sm! font-semibold! text-[#080a12] transition-opacity duration-300 disabled:cursor-not-allowed disabled:opacity-50">{t.send}</button>
         </form>
+        {live && <p className="shrink-0 bg-[#0a1128] px-3 pb-3 text-xs leading-[18px] text-[#aab4d6]">{t.privacy}</p>}
       </>}
     </section>}
   </div>;
 };
 
 // Root layout không biết locale nên suy ra từ URL; các route không có tiền tố là tiếng Việt.
-const SiteChat = () => {
+const SiteChat = ({ live }: { live: boolean }) => {
   const pathname = usePathname();
-  return <ChatWidget locale={pathname === "/en" || pathname.startsWith("/en/") ? "en" : "vi"} />;
+  if (pathname.startsWith("/admin")) return null;
+  return <ChatWidget live={live} locale={pathname === "/en" || pathname.startsWith("/en/") ? "en" : "vi"} />;
 };
 
 export default SiteChat;

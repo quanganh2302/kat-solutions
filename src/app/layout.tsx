@@ -29,7 +29,7 @@ const RootLayout = ({ children }: Readonly<{ children: React.ReactNode }>) => {
     <html lang="vi" className={`${inter.variable} ${manrope.variable}`}>
       <body>
         {children}
-        <SiteChat />
+        <SiteChat live={Boolean(process.env.DATABASE_URL)} />
       </body>
     </html>
   );

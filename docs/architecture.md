@@ -7,7 +7,12 @@
 - Store structured page content in local typed modules so it can later move into a CMS without rewriting presentation components.
 - Keep shared UI in `src/components/`, page-specific sections close to their route, and content models in `src/content/`.
 - The contact form posts to EmailJS from the browser (`src/components/contact-form.tsx`); nothing is stored. Without its variables the form is not rendered.
-- The chat widget (`src/components/chat-widget.tsx`, mounted in the root layout) is UI-only (owner approved, 2026-12-27): no API or bot, and conversations stay in the visitor's `localStorage`. Connect a bot later by replacing `getReply` with a Route Handler call.
+- Live chat (owner approved, 2026-12-27) is on only when `DATABASE_URL` is set at build time. Without it the widget shows a fixed notice pointing to Contact.
+  - Visitor widget: `src/components/chat-widget.tsx` → `/api/chat`. The conversation key (a random UUID) in the visitor's `localStorage` is what gives access to that conversation. Both sides poll every 4 seconds.
+  - Owner inbox: `/admin` → `/api/admin/*`, code in `src/features/chat/`, tables in `db/schema.sql`. Sessions are signed with `ADMIN_PASSWORD`, so changing it signs everyone out.
+  - "On duty" counts only if `/admin` was open in the last 30 minutes, so visitors are not promised a reply when the owner forgets to switch it off.
+  - Notification emails go out from the visitor's browser through EmailJS: one per unanswered round, plus one when the visitor leaves an email. An ad blocker can stop them; the message is still in the inbox.
+  - Limits: 5 new conversations per hour per IP (stored hashed), 10 messages per minute, 200 per conversation, 5 wrong passwords per 15 minutes.
 - Page titles, descriptions, canonical/hreflang and share-image tags come from `src/lib/seo.ts`; a new page needs an entry there, which also adds it to `sitemap.xml`. Unprefixed routes point their canonical to `/vi/...`.
 
 ## Growth boundaries

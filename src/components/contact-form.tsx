@@ -2,7 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import { contactEmail } from "@/content/site";
-import { emailJs } from "@/lib/emailjs";
+import { emailJs, sendEmail } from "@/lib/emailjs";
 import type { Locale } from "@/lib/i18n";
 
 const inputClass = "mt-2 w-full rounded-lg border border-[#868da6] bg-white px-4 py-3 text-lg text-[#1a212d] outline-none placeholder:text-[#6a708d] focus:border-[#806400] focus:ring-2 focus:ring-[#fdda0d]/50";
@@ -24,18 +24,9 @@ const ContactForm = ({ locale }: { locale: Locale }) => {
     setStatus("sending");
     // Template EmailJS (dùng chung với portfolio) chỉ có name, email, message nên công ty và chủ đề ghi vào đầu nội dung.
     const message = [data.company && `${text.companyLine}: ${data.company}`, data.topic && `${text.topicLine}: ${data.topic}`, `[KAT Solutions]\n${data.message}`].filter(Boolean).join("\n");
-    try {
-      const response = await fetch("https://api.emailjs.com/api/v1.0/email/send", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ service_id: emailJs.serviceId, template_id: emailJs.templateId, user_id: emailJs.publicKey, template_params: { name: data.name, email: data.email, message } }),
-      });
-      if (!response.ok) throw new Error(String(response.status));
-      form.reset();
-      setStatus("sent");
-    } catch {
-      setStatus("failed"); // Giữ nguyên nội dung khách đã viết để gửi lại.
-    }
+    const sent = await sendEmail({ name: data.name, email: data.email, message });
+    if (sent) form.reset(); // Gửi lỗi thì giữ nguyên nội dung khách đã viết để gửi lại.
+    setStatus(sent ? "sent" : "failed");
   };
 
   return <form onSubmit={submit} className="rounded-2xl border border-[#d8ddea] p-7 lg:p-[47px]">

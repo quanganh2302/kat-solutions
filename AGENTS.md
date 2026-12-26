@@ -26,6 +26,8 @@ Read the relevant document before changing a page, product copy, architecture, o
 | Run locally | `npm run dev` |
 | Lint | `npm run lint` |
 | Production build and type check | `npm run build` |
+| Create chat tables | `npm run db:setup` |
+| Check the chat API (local server and database only) | `npm run test:chat` |
 | Install locked dependencies | `npm ci` |
 
 Run the narrowest relevant command during development. Run `npm run lint` and `npm run build` before handoff when dependencies or app code changed.
@@ -36,6 +38,7 @@ Run the narrowest relevant command during development. Run `npm run lint` and `n
 - `/projects` — Dự án & năng lực
 - `/about` — Về Kat Solutions
 - `/contact` — Contact form through EmailJS, hidden until its variables are set; do not store submissions.
+- `/admin` — Owner-only chat inbox (password from `ADMIN_PASSWORD`), not indexed and not linked from the site.
 - `/vi/...` and `/en/...` — Static Vietnamese and English variants of each public page.
 
 ## Working rules
@@ -43,7 +46,7 @@ Run the narrowest relevant command during development. Run `npm run lint` and `n
 - Use Server Components by default. Add `"use client"` only for browser APIs or interactions.
 - Keep page copy and repeatable cards in typed content/data modules, not embedded repeatedly in JSX.
 - Reuse existing components and tokens before creating new variants.
-- Do not add a database, CMS, authentication, chatbot backend, analytics, or another email provider without explicit approval.
+- Live chat with its own Neon database and a single admin password was approved on 2026-12-27; keep them to chat. Do not add another database use, CMS, user accounts, chatbot backend, analytics, or another email provider without explicit approval.
 - Do not commit credentials. Use `.env.local` for local secrets and add only variable names to `.env.example`.
 - Do not invent case studies, client claims, performance metrics, or demo links. Keep approved placeholders visibly marked.
 
