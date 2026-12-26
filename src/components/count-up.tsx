@@ -3,7 +3,7 @@
 import { useEffect, useRef } from "react";
 
 // Chạy số từ 0 khi cuộn tới. HTML gốc đã là số cuối nên tắt JS hay giảm chuyển động vẫn đọc đúng.
-// Chỉ chạy với dạng "15+" hoặc "08"; giá trị khác (vd "1–2") giữ nguyên.
+// Chỉ chạy với dạng "15+" hoặc "08"; giá trị khác giữ nguyên.
 const CountUp = ({ value }: { value: string }) => {
   const ref = useRef<HTMLSpanElement>(null);
 
