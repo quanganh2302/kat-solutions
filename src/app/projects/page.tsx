@@ -10,37 +10,37 @@ const features = [
     title: "AI & Computer Vision",
     description: "KAT phát triển các ứng dụng AI và thị giác máy tính theo bài toán riêng — từ kiểm tra chất lượng đến giám sát và hỗ trợ ra quyết định.",
     points: ["Phát hiện lỗi, vật thể và bất thường theo thời gian thực.", "OCR, phân loại và đo lường được tinh chỉnh theo dữ liệu thực tế.", "Kết nối cảnh báo và kết quả phân tích với hệ thống vận hành."],
-    image: "/images/project-1.png", rowHeight: "lg:h-[371px]", imageHeight: "lg:h-[353px]", reverse: false,
+    image: "/images/project-1.png", rowHeight: "lg:min-h-[371px]", imageHeight: "lg:h-[353px]", reverse: false,
   },
   {
     title: "ERP, CRM & Dữ liệu hợp nhất",
     description: "Chuẩn hóa quy trình và kết nối dữ liệu quản trị trên một nền tảng phù hợp với cách doanh nghiệp thực sự vận hành.",
     points: ["Liên kết bán hàng, kho, tài chính, sản xuất và chăm sóc khách hàng.", "Dashboard theo vai trò với dữ liệu được cập nhật tập trung.", "API kết nối các phần mềm và nguồn dữ liệu đang sử dụng."],
-    image: "/images/project-2.png", rowHeight: "lg:h-[380px]", imageHeight: "lg:h-[353px]", reverse: true,
+    image: "/images/project-2.png", rowHeight: "lg:min-h-[380px]", imageHeight: "lg:h-[353px]", reverse: true,
   },
   {
     title: "Nền tảng Web & Cộng tác",
     description: "Xây dựng các nền tảng Web trực quan, bảo mật và dễ mở rộng để đội ngũ làm việc trên cùng một nguồn dữ liệu.",
     points: ["Trải nghiệm responsive trên máy tính, tablet và điện thoại.", "Phân quyền linh hoạt theo người dùng, nhóm và quy trình.", "Dữ liệu và thay đổi được đồng bộ trong một môi trường tập trung."],
-    image: "/images/project-3.png", rowHeight: "lg:h-[325px]", imageHeight: "lg:h-[325px]", reverse: false,
+    image: "/images/project-3.png", rowHeight: "lg:min-h-[325px]", imageHeight: "lg:h-[325px]", reverse: false,
   },
   {
     title: "Tự động hóa & Tích hợp",
     description: "Kết nối máy móc, camera, cảm biến và phần mềm để biến dữ liệu trực tiếp thành hành động trong quy trình vận hành.",
     points: ["Tích hợp qua REST API, MQTT, OPC UA và các giao thức phù hợp.", "Tự động hóa tác vụ, phê duyệt, cảnh báo và luồng xử lý.", "Theo dõi trạng thái và phản hồi sự cố theo thời gian thực."],
-    image: "/images/project-4.png", rowHeight: "lg:h-[418px]", imageHeight: "lg:h-[353px]", reverse: true,
+    image: "/images/project-4.png", rowHeight: "lg:min-h-[418px]", imageHeight: "lg:h-[353px]", reverse: true,
   },
   {
     title: "Trải nghiệm số đa nền tảng",
     description: "KAT thiết kế trải nghiệm số rõ ràng, nhất quán và tối ưu hiệu năng trên nhiều thiết bị, dữ liệu và quy mô sử dụng.",
     points: ["Giao diện trực quan được xây dựng theo nhu cầu người dùng thực tế.", "Kiến trúc có thể mở rộng khi dữ liệu và số lượng người dùng tăng.", "Chất lượng trải nghiệm nhất quán trên mọi thiết bị."],
-    image: "/images/project-5.png", rowHeight: "lg:h-[572px]", imageHeight: "lg:size-[564px]", reverse: false,
+    image: "/images/project-5.png", rowHeight: "lg:min-h-[572px]", imageHeight: "lg:h-[564px]", reverse: false,
   },
   {
     title: "Ứng dụng AI chuyên biệt",
     description: "Từ Computer Vision và OCR đến phân tích dữ liệu, KAT phát triển ứng dụng AI phù hợp với từng lĩnh vực và quy trình.",
     points: ["Mô hình được lựa chọn và tinh chỉnh theo dữ liệu của doanh nghiệp.", "Tích hợp kết quả AI trực tiếp vào phần mềm và luồng vận hành.", "Bắt đầu bằng thử nghiệm nhỏ trước khi mở rộng toàn hệ thống."],
-    image: "/images/project-6.png", rowHeight: "lg:h-[572px]", imageHeight: "lg:size-[564px]", reverse: true,
+    image: "/images/project-6.png", rowHeight: "lg:min-h-[572px]", imageHeight: "lg:h-[564px]", reverse: true,
   },
 ] as const;
 
@@ -84,19 +84,19 @@ const ProjectsContent = ({ locale }: { locale: Locale }) => {
   const activeUseCases = locale === "vi" ? useCases : useCases.map((item, index) => ({ ...item, ...useCaseCopyEn[index]! }));
   return <>
     <section className="bg-[#070911] text-[#d0d9fb]">
-      <div className="mx-auto max-w-[1200px] px-5 pb-0 pt-12 text-center lg:px-0 lg:pt-[50px]">
+      <div className="mx-auto max-w-[1200px] px-5 pb-0 pt-12 text-center xl:px-0 lg:pt-[50px]">
         <p className="text-[13px] font-semibold leading-[18px] text-[#ffc700]">{text.eyebrow}</p>
         <h1 className="display mt-6 text-3xl font-medium leading-tight text-[#ccd4ff] sm:text-4xl lg:mt-7 lg:text-5xl lg:leading-[60px]">{text.title}</h1>
         <p className="mx-auto mt-10 max-w-[980px] text-base leading-7 text-[#ccd4ff] lg:mt-[86px] lg:text-lg">{text.body}</p>
       </div>
 
-      <div id="products" className="mx-auto mt-16 max-w-[1200px] scroll-mt-24 px-5 lg:px-0">
+      <div id="products" className="mx-auto mt-16 max-w-[1200px] scroll-mt-24 px-5 xl:px-0">
         <Suspense fallback={<ProjectListView locale={locale} />}><ProjectList locale={locale} /></Suspense>
       </div>
 
-      <div className="mx-auto mt-20 max-w-[1200px] px-5 lg:mt-[86px] lg:px-0">
+      <div className="mx-auto mt-20 max-w-[1200px] px-5 lg:mt-[86px] xl:px-0">
         {activeFeatures.map((feature, index) => (
-          <article key={feature.title} className={`grid gap-8 ${feature.rowHeight} lg:grid-cols-[564px_556px] lg:gap-20 ${index < features.length - 1 ? "mb-20 lg:mb-32" : ""}`}>
+          <article key={feature.title} className={`grid gap-8 ${feature.rowHeight} lg:grid-cols-2 lg:gap-20 ${index < features.length - 1 ? "mb-20 lg:mb-32" : ""}`}>
             <div className={`${feature.reverse ? "lg:order-2" : ""} h-[260px] overflow-hidden rounded-lg sm:h-[353px] ${feature.imageHeight}`}>
               <img src={feature.image} alt="" className="h-full w-full rounded-lg object-cover" />
             </div>

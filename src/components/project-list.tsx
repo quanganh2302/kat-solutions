@@ -35,7 +35,7 @@ export const ProjectListView = ({ locale, area }: { locale: Locale; area?: AreaI
           <h3 className="display mt-3 text-3xl font-semibold leading-tight text-[#d0d9fb] lg:text-[36px] lg:leading-[46px]">{item.title}</h3>
           <p className="mt-4 text-base leading-7 text-[#aab4d6] lg:text-lg lg:leading-7">{item.description}</p>
           <ul className="mb-7 mt-5 space-y-3">
-            {item.points.map((point) => <li key={point} className="grid grid-cols-[26px_1fr] text-[15px] leading-[26px] text-[#aab4d6] lg:text-[17px]"><span aria-hidden="true" className="font-semibold text-[#36c58a]">✓</span><span>{point}</span></li>)}
+            {item.points.map((point) => <li key={point} className="grid grid-cols-[26px_1fr] gap-[22px] text-[15px] leading-[26px] text-[#aab4d6] lg:text-[17px]"><span aria-hidden="true" className="font-semibold text-[#36c58a]">✓</span><span>{point}</span></li>)}
           </ul>
           {project.accounts.length > 0 && <section className="mb-7 rounded-lg border border-[#34405f] bg-[#070911] p-4">
             <h4 className="text-sm font-semibold text-[#d0d9fb]">{text.accounts}</h4>

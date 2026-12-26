@@ -13,6 +13,7 @@ export const areas = [
 
 export type AreaId = (typeof areas)[number]["id"];
 
+// points: hai dòng đầu là thứ demo đã có; dòng cuối ("Mở rộng với...") là phần làm thêm khi triển khai, demo CHƯA có.
 type ProjectCopy = { title: string; description: string; points: string[] };
 // Tài khoản CÔNG KHAI, chỉ xem. Phải khớp prisma/seed-demo.ts trong repo của từng demo.
 // Không bao giờ đưa tài khoản có quyền ghi vào đây.
@@ -30,13 +31,13 @@ export const projects: Project[] = [
     copy: {
       vi: {
         title: "ASA — Quản lý Job và vận hành dịch vụ",
-        description: "Hệ thống nội bộ cho doanh nghiệp dịch vụ: theo dõi từng Job từ khách hàng, người phụ trách đến tiến độ và chứng từ.",
-        points: ["Danh mục khách hàng và dịch vụ gắn với từng Job.", "Theo dõi tiến độ, thời hạn và giá trị hợp đồng.", "Sinh biểu mẫu hợp đồng, đề nghị thanh toán và nghiệm thu."],
+        description: "Hệ thống điều hành cho doanh nghiệp dịch vụ, nối liền báo giá, tiến độ, công nợ và lợi nhuận của từng Job.",
+        points: ["Kiểm soát tiến độ, công nợ và lãi lỗ từng Job.", "Tự động hóa hợp đồng, chứng từ và bảng lương.", "Mở rộng với kế toán, hóa đơn điện tử và ký số."],
       },
       en: {
         title: "ASA — Job and service operations management",
-        description: "An internal system for service businesses that tracks each job from customer and owner through to progress and paperwork.",
-        points: ["Customer and service records linked to every job.", "Progress, deadline, and contract value tracking.", "Generated contracts, payment requests, and acceptance minutes."],
+        description: "An operations system for service businesses that connects quotes, progress, receivables, and profit for every job.",
+        points: ["Control progress, receivables, and profit per job.", "Automate contracts, paperwork, and payroll.", "Extend with accounting, e-invoicing, and e-signing."],
       },
     },
   },
@@ -52,13 +53,13 @@ export const projects: Project[] = [
     copy: {
       vi: {
         title: "Quản lý trung tâm dạy học",
-        description: "Nền tảng Web cho trung tâm dạy học và giáo viên dạy riêng, quản lý lớp học, điểm danh, học phí và lương trên cùng một nguồn dữ liệu.",
-        points: ["Phân quyền riêng cho quản trị viên và giáo viên.", "Học phí và lương được tính từ dữ liệu điểm danh.", "Dashboard tổng hợp, giao diện tiếng Việt và tiếng Anh.", "Trợ lý ảo hướng dẫn từng bước kèm ảnh minh họa."],
+        description: "Nền tảng vận hành cho trung tâm và giáo viên dạy riêng, tính học phí và lương từ cùng một dữ liệu điểm danh.",
+        points: ["Quản lý lịch dạy, điểm danh, học phí và lương.", "Báo cáo doanh thu, phân quyền và trợ lý ảo hỗ trợ.", "Mở rộng với thu phí QR, nhắc Zalo và cổng phụ huynh."],
       },
       en: {
         title: "Teaching center management",
-        description: "A Web platform for teaching centers and private teachers that manages classes, attendance, tuition, and salaries from one source of data.",
-        points: ["Separate permissions for administrators and teachers.", "Tuition and salaries calculated from attendance data.", "Summary dashboard with Vietnamese and English interfaces.", "A virtual assistant that gives step-by-step guidance with screenshots."],
+        description: "An operations platform for teaching centers and private teachers, with tuition and salaries calculated from the same attendance data.",
+        points: ["Manage schedules, attendance, tuition, and salaries.", "Revenue reports, permissions, and a virtual assistant.", "Extend with QR payments, Zalo reminders, and a parent portal."],
       },
     },
   },
@@ -72,13 +73,13 @@ export const projects: Project[] = [
     copy: {
       vi: {
         title: "Wonders — Cửa hàng giày trực tuyến",
-        description: "Website bán giày trọn luồng mua sắm, từ tìm sản phẩm, chọn màu và size đến đặt hàng và tra cứu đơn.",
-        points: ["Tìm kiếm không dấu, lọc theo loại, thương hiệu, màu, size và giá.", "Tồn kho theo từng size, kiểm tra lại khi đặt hàng.", "Trang quản trị xử lý đơn, sản phẩm, tồn kho và doanh thu.", "Đặt hàng thử không cần tài khoản, không thu tiền thật."],
+        description: "Nền tảng bán hàng trực tuyến trọn quy trình, từ tìm kiếm, đặt hàng đến quản lý tồn kho và doanh thu.",
+        points: ["Tìm kiếm, lọc nhanh và đặt hàng không cần tài khoản.", "Quản lý đơn hàng, khuyến mãi và tồn kho theo từng size.", "Mở rộng với SEO, thanh toán online và vận chuyển."],
       },
       en: {
         title: "Wonders — Online shoe store",
-        description: "A shoe store website covering the full shopping flow, from product search, color, and size selection to checkout and order lookup. The demo store is in Vietnamese.",
-        points: ["Search plus filters for type, brand, color, size, and price.", "Stock tracked per size and rechecked at checkout.", "Admin area for orders, products, stock, and revenue.", "Place a trial order without an account; no real payment is taken."],
+        description: "An online sales platform covering the full process, from search and ordering to stock and revenue management. The demo store is in Vietnamese.",
+        points: ["Fast search, filters, and checkout without an account.", "Manage orders, promotions, and stock for every size.", "Extend with SEO, online payments, and shipping."],
       },
     },
   },
