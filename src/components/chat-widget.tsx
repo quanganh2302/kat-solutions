@@ -134,7 +134,8 @@ const ChatWidget = ({ locale }: { locale: Locale }) => {
     {/* z-40 và chừa 64px phía trên: luôn nằm dưới header dính (z-50). */}
     {open && <section role="dialog" aria-label={t.title} className={`fixed inset-x-3 bottom-3 z-40 flex h-[calc(100dvh-88px)] flex-col overflow-hidden rounded-2xl border border-[#3b82f6] [color-scheme:dark] bg-[#111520] text-[#d0d9fb] shadow-[0_0_0_4px_rgba(59,130,246,.18),0_24px_64px_rgba(3,5,10,.75)] sm:left-auto sm:right-6 sm:bottom-6 ${expanded ? "sm:h-[calc(100dvh-112px)] sm:w-[min(760px,calc(100vw-48px))]" : "sm:h-[min(600px,calc(100dvh-112px))] sm:w-[400px]"}`}>
       <div className="flex shrink-0 items-center gap-2.5 border-b-2 border-[#fdda0d] bg-[#0a1128] py-3 pl-4 pr-2">
-        <Image src="/icon.svg" alt="" width={36} height={36} className="shrink-0 rounded-lg border border-[#3e445b]" />
+        {/* Mèo màu đen và vàng nên cần nền sáng để thấy rõ trên thanh tiêu đề tối. */}
+        <span className="flex size-11 shrink-0 items-center justify-center rounded-full border-2 border-[#fdda0d] bg-[#eef1fb]"><Image src="/images/chatbot.png" alt="" width={38} height={38} /></span>
         <h2 className="display min-w-0 flex-1 truncate text-base font-bold text-white">{t.title}</h2>
         <div className="flex shrink-0">
           <button type="button" onClick={() => setShowHistory(!showHistory)} aria-pressed={showHistory} aria-label={t.history} title={t.history} className={`${iconButton} ${showHistory ? "bg-[#202944] text-[#fdda0d]" : ""}`}>
