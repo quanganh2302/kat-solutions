@@ -61,8 +61,10 @@ export const Home = ({ locale = "vi" }: { locale?: Locale }) => {
       <img src="/images/enterprise-network-raw.png" alt="KAT Solutions enterprise network" className="absolute inset-0 h-full w-full object-cover sm:hidden" />
       <img src="/images/enterprise-network-figma.png" alt="Sơ đồ hệ sinh thái giải pháp KAT" className="absolute left-1/2 top-[-140px] hidden h-[1130px] w-[2048px] max-w-none -translate-x-1/2 sm:block" />
       <div aria-hidden="true" className="hero-to-network-transition sm:hidden" />
-      <p className="absolute left-5 top-6 z-10 w-[350px] text-[11px] font-medium leading-[18px] text-[#fdda0d] sm:hidden">{text.network}</p>
-      <Link href={localizedPath(locale, "/projects")} aria-label={text.networkLink} className="button-hover focus-ring absolute left-[calc(50%+176px)] top-[30px] z-10 hidden h-11 w-[180px] rounded-[7px] sm:block sm:opacity-0 sm:hover:opacity-100 sm:hover:bg-[#101525]/80"><span className="sr-only">{text.networkLink}</span></Link>
+      <div className="absolute inset-x-5 top-6 z-10 mx-auto max-w-[730px] sm:flex sm:items-center sm:justify-between sm:gap-10">
+        <p className="max-w-[350px] text-[11px] font-medium leading-[18px] text-[#fdda0d] sm:max-w-[490px] sm:text-[14px] sm:font-normal sm:leading-[21px] sm:text-[#aab4d6]">{text.network}</p>
+        <Link href={localizedPath(locale, "/projects")} className="button-hover focus-ring hidden h-11 shrink-0 items-center rounded-[7px] border border-[#404d70] bg-[#080a12] px-4 text-[14px] text-[#d0d9fb] sm:flex">{text.networkLink}&nbsp; →</Link>
+      </div>
       <ProjectHighlight locale={locale} />
       <ConnectedOperations locale={locale} />
     </section>
