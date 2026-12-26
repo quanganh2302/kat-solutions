@@ -43,7 +43,7 @@ Run the narrowest relevant command during development. Run `npm run lint` and `n
 - Use Server Components by default. Add `"use client"` only for browser APIs or interactions.
 - Keep page copy and repeatable cards in typed content/data modules, not embedded repeatedly in JSX.
 - Reuse existing components and tokens before creating new variants.
-- Do not add a database, CMS, authentication, chat, analytics, or email provider without explicit approval.
+- Do not add a database, CMS, authentication, chatbot backend, analytics, or another email provider without explicit approval.
 - Do not commit credentials. Use `.env.local` for local secrets and add only variable names to `.env.example`.
 - Do not invent case studies, client claims, performance metrics, or demo links. Keep approved placeholders visibly marked.
 

@@ -7,6 +7,7 @@
 - Store structured page content in local typed modules so it can later move into a CMS without rewriting presentation components.
 - Keep shared UI in `src/components/`, page-specific sections close to their route, and content models in `src/content/`.
 - The contact form posts to EmailJS from the browser (`src/components/contact-form.tsx`); nothing is stored. Without its variables the form is not rendered.
+- The chat widget (`src/components/chat-widget.tsx`, mounted in the root layout) is UI-only (owner approved, 2026-12-27): no API or bot, and conversations stay in the visitor's `localStorage`. Connect a bot later by replacing `getReply` with a Route Handler call.
 
 ## Growth boundaries
 
