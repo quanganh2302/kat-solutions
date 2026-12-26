@@ -5,6 +5,7 @@ import ProjectHighlight from "@/components/project-highlight";
 import SiteFooter from "@/components/site-footer";
 import SiteHeader from "@/components/site-header";
 import SolutionCarousel from "@/components/solution-carousel";
+import { areas } from "@/content/projects";
 import { solutionCardsByLocale } from "@/content/site";
 import { localizedPath, type Locale } from "@/lib/i18n";
 
@@ -48,9 +49,9 @@ export const Home = ({ locale = "vi" }: { locale?: Locale }) => {
           <span className="block text-[#d0d9fb]">Start Small</span>
         </h1>
         <p className="mt-8 text-base leading-7 text-[#d0d9fb] sm:mt-10 sm:text-xl sm:leading-7"><span className="block text-[#7c8cce]">{text.hero}</span><span>{text.heroSecond}</span></p>
-        <div className="mt-10 flex w-full max-w-[1445px] flex-wrap justify-center gap-x-7 gap-y-3 text-xs tracking-wide text-[#aab4d6] sm:mt-[74px] sm:flex-nowrap sm:justify-between sm:text-base sm:leading-6">
-          <span className="text-[#159ed9]">ERP</span><span>CRM</span><span>WEB PLATFORM</span><span>AI</span><span>COMPUTER VISION</span><span>AUTOMATION</span><span>DATA</span><span>INTEGRATION</span>
-        </div>
+        <nav aria-label={locale === "vi" ? "Dự án theo mảng" : "Projects by area"} className="mt-10 flex w-full max-w-[1445px] flex-wrap justify-center gap-x-7 gap-y-3 text-xs tracking-wide text-[#aab4d6] sm:mt-[74px] sm:flex-nowrap sm:justify-between sm:text-base sm:leading-6">
+          {areas.map(({ id, label }) => <Link key={id} href={`${localizedPath(locale, "/projects")}?area=${id}#products`} className="text-link focus-ring py-1 uppercase">{label}</Link>)}
+        </nav>
       </div>
       <div data-testid="hero-video" className="relative z-10 grid h-[300px] w-full place-items-center bg-[linear-gradient(90deg,#041326_0%,#053840_48%,#05523d_100%),linear-gradient(180deg,#05060e_0%,rgba(5,6,14,0)_22%,rgba(5,6,14,0)_78%,rgba(5,6,14,.28)_100%)] px-5 text-center sm:absolute sm:inset-x-0 sm:top-[720px] sm:h-[476px]">
         <p className="display text-xl font-semibold tracking-wide text-[#d0d9fb] sm:text-2xl sm:leading-8">{text.heroCaption}</p>

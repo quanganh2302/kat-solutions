@@ -1,4 +1,6 @@
+import { Suspense } from "react";
 import Link from "next/link";
+import ProjectList, { ProjectListView } from "@/components/project-list";
 import SiteFooter from "@/components/site-footer";
 import SiteHeader from "@/components/site-header";
 import { localizedPath, type Locale } from "@/lib/i18n";
@@ -86,6 +88,10 @@ const ProjectsContent = ({ locale }: { locale: Locale }) => {
         <p className="text-[13px] font-semibold leading-[18px] text-[#ffc700]">{text.eyebrow}</p>
         <h1 className="display mt-6 text-3xl font-medium leading-tight text-[#ccd4ff] sm:text-4xl lg:mt-7 lg:text-5xl lg:leading-[60px]">{text.title}</h1>
         <p className="mx-auto mt-10 max-w-[980px] text-base leading-7 text-[#ccd4ff] lg:mt-[86px] lg:text-lg">{text.body}</p>
+      </div>
+
+      <div id="products" className="mx-auto mt-16 max-w-[1200px] scroll-mt-24 px-5 lg:px-0">
+        <Suspense fallback={<ProjectListView locale={locale} />}><ProjectList locale={locale} /></Suspense>
       </div>
 
       <div className="mx-auto mt-20 max-w-[1200px] px-5 lg:mt-[86px] lg:px-0">
