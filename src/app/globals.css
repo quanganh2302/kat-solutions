@@ -194,6 +194,21 @@ select {
     opacity: 0.18;
   }
 }
+.network-packet {
+  stroke-dasharray: 6 3 6 3 6 400;
+  stroke-dashoffset: 24;
+  animation: kat-network-packet 6s linear infinite;
+}
+@keyframes kat-network-packet {
+  to {
+    stroke-dashoffset: -400;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .network-packet {
+    display: none;
+  }
+}
 .eyebrow {
   color: #9aa6cc;
   font-size: 12px;

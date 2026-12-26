@@ -26,3 +26,5 @@
 ## Asset handling
 
 Figma MCP asset URLs expire. Download the original exported assets to `public/` or the appropriate source asset folder before committing implementation. Preserve the original asset rather than recreating logos, icons, or custom vectors manually.
+
+About page (owner decision, 2026-12-27): the network diagram is an inline SVG (`src/components/solution-network.tsx`) styled after the homepage network (blue and yellow circuit lines, moving data packets, isometric base), replacing the Figma circle. A vision/mission/core values section was added. Use dark navy, yellow, and blue here; no lavender backgrounds. Sections use responsive grids instead of fixed 1608px positions.
