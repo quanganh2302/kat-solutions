@@ -8,7 +8,7 @@
 - Keep shared UI in `src/components/`, page-specific sections close to their route, and content models in `src/content/`.
 - The contact form posts to EmailJS from the browser (`src/components/contact-form.tsx`); nothing is stored. Without its variables the form is not rendered.
 - Live chat (owner approved, 2026-12-27) is on only when `DATABASE_URL` is set at build time. Without it the widget shows a fixed notice pointing to Contact.
-  - Visitor widget: `src/components/chat-widget.tsx` → `/api/chat`. The conversation key (a random UUID) in the visitor's `localStorage` is what gives access to that conversation. Both sides poll every 4 seconds.
+  - Visitor widget: `src/components/chat-widget.tsx` → `/api/chat`. The conversation key (a random UUID) in the visitor's `localStorage` is what gives access to that conversation. Both sides poll every 4 seconds, or every 1.5 seconds for two minutes after a message. `vercel.json` runs functions in Singapore, next to the Neon database; keep them in the same region.
   - Owner inbox: `/admin` → `/api/admin/*`, code in `src/features/chat/`, tables in `db/schema.sql`. Sessions are signed with `ADMIN_PASSWORD`, so changing it signs everyone out.
   - Both sides show a sent message at once and save it in the background, one at a time; a failed one stays on screen with a retry button. Poll results that started before a write are dropped.
   - "On duty" counts only if `/admin` was open in the last 30 minutes, so visitors are not promised a reply when the owner forgets to switch it off.

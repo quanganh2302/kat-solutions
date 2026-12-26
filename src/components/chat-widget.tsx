@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import SendIcon from "@/components/send-icon";
 import { contactEmail } from "@/content/site";
+import { startPolling, useRecentChange } from "@/features/chat/poll";
 import { sendEmail } from "@/lib/emailjs";
 import { localizedPath, type Locale } from "@/lib/i18n";
 
@@ -122,6 +123,7 @@ const ChatWidget = ({ locale, live }: { locale: Locale; live: boolean }) => {
   const activeId = active?.id;
   const waiting = outbox.filter((m) => m.chat === store.activeId);
   const messages: (Message & { outgoing?: Outgoing })[] = [...(active?.messages ?? []), ...waiting.map((outgoing) => ({ from: "user" as const, text: outgoing.text, outgoing }))];
+  const isChatting = useRecentChange(messages.length);
   const unread = adminCount(active) > (active?.seen ?? 0);
 
   const update = (next: Store) => {
@@ -143,7 +145,7 @@ const ChatWidget = ({ locale, live }: { locale: Locale; live: boolean }) => {
     });
   };
 
-  // Mở khung: hỏi mỗi 4 giây. Đóng khung: mỗi 30 giây, chỉ khi đang có cuộc trò chuyện.
+  // Mở khung: hỏi mỗi 4 giây, đang trò chuyện thì 1,5 giây. Đóng khung: 30 và 6 giây, chỉ khi đã có cuộc trò chuyện.
   // ponytail: hỏi định kỳ, đổi sang kênh đẩy (SSE/WebSocket) nếu lượng khách lớn.
   useEffect(() => {
     if (!live || (!open && !activeKey)) return;
@@ -158,15 +160,12 @@ const ChatWidget = ({ locale, live }: { locale: Locale; live: boolean }) => {
       if (activeKey && activeId) receive(activeId, data, { seen: open });
       else setOnline(data.online);
     };
-    poll();
-    const timer = setInterval(poll, open ? 4000 : 30000);
-    document.addEventListener("visibilitychange", poll);
+    const stop = startPolling(poll, () => isChatting.current() ? (open ? 1500 : 6000) : (open ? 4000 : 30000));
     return () => {
       stopped = true;
-      clearInterval(timer);
-      document.removeEventListener("visibilitychange", poll);
+      stop();
     };
-  }, [live, open, activeKey, activeId]);
+  }, [live, open, activeKey, activeId, isChatting]);
 
   // Đồng bộ giữa các tab để tab này không ghi đè cuộc trò chuyện của tab kia.
   useEffect(() => {

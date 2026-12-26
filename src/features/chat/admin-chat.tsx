@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import SendIcon from "@/components/send-icon";
+import { startPolling, useRecentChange } from "@/features/chat/poll";
 
 type Conversation = { id: string; email: string | null; locale: string; at: string; preview: string; lastFrom: "user" | "admin"; unread: number };
 type Message = { id: string; from: "user" | "admin"; text: string; at: string };
@@ -11,7 +12,6 @@ type Data = { online: boolean; conversations: Conversation[]; messages: Message[
 
 const createOutgoing = (chat: string, text: string): Outgoing => ({ id: Math.random(), chat, text, state: "sending" });
 
-const POLL_MS = 4000;
 const time = (at: string) => new Date(at).toLocaleString("vi-VN", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
 const button = "focus-ring cursor-pointer rounded-lg border border-[#3e445b] px-3 text-sm! font-medium transition-colors duration-300 hover:border-[#fdda0d] hover:text-[#fdda0d]";
 
@@ -28,6 +28,8 @@ const AdminChat = ({ initialId }: { initialId: string | null }) => {
   const queue = useRef(Promise.resolve());
   const sendingTo = useRef<string[]>([]);
   const selectedRef = useRef(selectedId);
+
+  const isChatting = useRecentChange(data ? data.conversations[0]?.at ?? "" : undefined);
 
   const load = async (id: string | null) => {
     const current = ++requestRef.current;
@@ -46,14 +48,10 @@ const AdminChat = ({ initialId }: { initialId: string | null }) => {
   useEffect(() => {
     selectedRef.current = selectedId;
     // Đang gửi vào cuộc này thì để lượt gửi tự tải lại, tránh hiện trùng tin.
-    const poll = () => { if (!document.hidden && !(selectedId && sendingTo.current.includes(selectedId))) load(selectedId); };
-    poll();
-    const timer = setInterval(poll, POLL_MS);
-    document.addEventListener("visibilitychange", poll);
-    return () => {
-      clearInterval(timer);
-      document.removeEventListener("visibilitychange", poll);
+    const poll = async () => {
+      if (!document.hidden && !(selectedId && sendingTo.current.includes(selectedId))) await load(selectedId);
     };
+    return startPolling(poll, () => isChatting.current() ? 1500 : 4000);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- load không phụ thuộc state nào khác
   }, [selectedId]);
 
