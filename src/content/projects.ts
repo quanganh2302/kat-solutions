@@ -59,4 +59,23 @@ export const projects: Project[] = [
       },
     },
   },
+  {
+    id: "shoes",
+    areas: ["web"],
+    demoUrl: "/demo/shoes",
+    // Khách mua hàng không cần tài khoản. Tài khoản admin của shop có quyền ghi nên không công khai.
+    accounts: [],
+    copy: {
+      vi: {
+        title: "Wonders — Cửa hàng giày trực tuyến",
+        description: "Website bán giày trọn luồng mua sắm, từ tìm sản phẩm, chọn màu và size đến đặt hàng và tra cứu đơn.",
+        points: ["Tìm kiếm không dấu, lọc theo loại, thương hiệu, màu, size và giá.", "Tồn kho theo từng size, kiểm tra lại khi đặt hàng.", "Trang quản trị xử lý đơn, sản phẩm, tồn kho và doanh thu.", "Đặt hàng thử không cần tài khoản, không thu tiền thật."],
+      },
+      en: {
+        title: "Wonders — Online shoe store",
+        description: "A shoe store website covering the full shopping flow, from product search, color, and size selection to checkout and order lookup. The demo store is in Vietnamese.",
+        points: ["Search plus filters for type, brand, color, size, and price.", "Stock tracked per size and rechecked at checkout.", "Admin area for orders, products, stock, and revenue.", "Place a trial order without an account; no real payment is taken."],
+      },
+    },
+  },
 ];

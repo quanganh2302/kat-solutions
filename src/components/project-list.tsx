@@ -33,7 +33,7 @@ export const ProjectListView = ({ locale, area }: { locale: Locale; area?: AreaI
           <ul className="mb-7 mt-5 space-y-2">
             {item.points.map((point) => <li key={point} className="grid grid-cols-[26px_1fr] text-[15px] leading-[26px] text-[#aab4d6]"><span aria-hidden="true" className="font-semibold text-[#36c58a]">✓</span><span>{point}</span></li>)}
           </ul>
-          <section className="mb-7 mt-auto rounded-lg border border-[#34405f] bg-[#070911] p-4">
+          {project.accounts.length > 0 && <section className="mb-7 mt-auto rounded-lg border border-[#34405f] bg-[#070911] p-4">
             <h4 className="text-sm font-semibold text-[#d0d9fb]">{text.accounts}</h4>
             <p className="mt-1 text-[13px] text-[#aab4d6]">{text.readOnly}</p>
             {project.accounts.map((account) => <div key={account.username} className="mt-3 border-t border-[#34405f] pt-3 text-sm">
@@ -45,9 +45,9 @@ export const ProjectListView = ({ locale, area }: { locale: Locale; area?: AreaI
                 </div>)}
               </dl>
             </div>)}
-          </section>
+          </section>}
           {/* Demo là app Next.js khác (multi-zone) nên dùng <a>, không dùng <Link>. */}
-          <a href={project.demoUrl} target="_blank" rel="noopener" aria-label={`${text.demo}: ${item.title} (${text.newTab})`} className="button-hover focus-ring self-start rounded-[7px] bg-[#fdda0d] px-5 py-2.5 text-sm font-semibold text-[#161927]">{text.demo}&nbsp;&nbsp;↗</a>
+          <a href={project.demoUrl} target="_blank" rel="noopener" aria-label={`${text.demo}: ${item.title} (${text.newTab})`} className="button-hover focus-ring mt-auto self-start rounded-[7px] bg-[#fdda0d] px-5 py-2.5 text-sm font-semibold text-[#161927]">{text.demo}&nbsp;&nbsp;↗</a>
         </article>;
       })}
       {visible.length === 0 && <div className="rounded-xl border border-dashed border-[#34405f] p-10 text-center md:col-span-2">
