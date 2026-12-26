@@ -17,6 +17,12 @@ import type { NextConfig } from "next";
 const DEMO_ZONES = ["asa", "tuition", "shoes"];
 
 const nextConfig: NextConfig = {
+  // Same variable names as the owner's Vite portfolio, so Next must inline them itself.
+  env: {
+    VITE_EMAILJS_SERVICE_ID: process.env.VITE_EMAILJS_SERVICE_ID,
+    VITE_EMAILJS_TEMPLATE_ID: process.env.VITE_EMAILJS_TEMPLATE_ID,
+    VITE_EMAILJS_PUBLIC_KEY: process.env.VITE_EMAILJS_PUBLIC_KEY,
+  },
   async rewrites() {
     const rules = [];
     for (const slug of DEMO_ZONES) {

@@ -4,7 +4,7 @@
 
 Kat Solutions is a B2B software company website. It demonstrates solutions to factory owners and business owners who want to digitize, automate, or better manage production and operations.
 
-The primary conversion goal is a contact request. The contact form sends through EmailJS (same approach as the owner's portfolio) and stays hidden until its three `NEXT_PUBLIC_EMAILJS_*` variables are set; until then visitors use the email button.
+The primary conversion goal is a contact request. The contact form sends through EmailJS (same approach as the owner's portfolio) and stays hidden until its three `VITE_EMAILJS_*` variables are set; until then visitors use the email button.
 
 ## Solution domains
 
