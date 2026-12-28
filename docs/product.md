@@ -19,7 +19,7 @@ The primary conversion goal is a contact request. The contact form sends through
 - Vietnamese is the default language, with an English translation for each public page
 - Four page types: home, projects, about, contact; each is available at `/vi/...` and `/en/...`
 - Static presentation content
-- Real demo links for approved products only (ASA, teaching center, Wonders shoe shop), listed in `src/content/projects.ts`; the eight homepage areas link to `/projects?area=<id>`, and areas without a demo show "Sắp ra mắt"
+- Real demo links for approved products only (ASA, teaching center, Wonders shoe shop, Factory Trace), listed in `src/content/projects.ts`; the eight homepage areas link to `/projects?area=<id>`, and areas without a demo show "Sắp ra mắt"
 - Public trial accounts on each project card must be view-only, enforced by the demo app itself, with sample data only
 - Figma-matched desktop, tablet, and mobile layouts
 - Live chat on every page: visitors talk to the owner, who replies from `/admin`. When no one is on duty the visitor is asked for an email. The bot is a later step; its draft knowledge is in `docs/chatbot-knowledge.md`.

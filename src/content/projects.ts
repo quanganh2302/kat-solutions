@@ -83,4 +83,24 @@ export const projects: Project[] = [
       },
     },
   },
+  {
+    id: "trace-system",
+    areas: ["automation", "data"],
+    demoUrl: "/demo/trace-system",
+    image: "/images/demo-trace-system.webp",
+    // Demo không có đăng nhập, chỉ dùng dữ liệu mẫu.
+    accounts: [],
+    copy: {
+      vi: {
+        title: "Factory Trace — Truy xuất và OEE nhà máy",
+        description: "KAT xây dựng hệ thống truy xuất nguồn gốc và phân tích hiệu suất, giúp nhà máy theo dõi từng máy, từng ca và từng sản phẩm.",
+        points: ["Tra cứu hồ sơ từng sản phẩm qua các công đoạn, theo mã và lô vật tư.", "Phân tích OEE, thời gian dừng máy và nguyên nhân tổn thất.", "Mô hình dây chuyền 3D, báo cáo sản lượng và chất lượng."],
+      },
+      en: {
+        title: "Factory Trace — Traceability and OEE",
+        description: "KAT builds traceability and performance analysis systems that help factories follow every machine, shift, and product.",
+        points: ["Look up each product's record across every step, by code and material lot.", "Analyze OEE, machine downtime, and the causes of losses.", "3D line view with output and quality reports."],
+      },
+    },
+  },
 ];
