@@ -16,6 +16,13 @@ import type { NextConfig } from "next";
  */
 const DEMO_ZONES = ["asa", "tuition", "shoes", "trace-system"];
 
+/**
+ * On Vercel, a segment prefetch (`<Link>` in a demo) reaches these rewrites as
+ * `/page.segments/_tree.segment.rsc` with its header still set. The demo deployment
+ * would add that suffix a second time and answer 404, so send it the original path.
+ */
+const SEGMENT_PREFETCH = [{ type: "header" as const, key: "next-router-segment-prefetch" }];
+
 const nextConfig: NextConfig = {
   // Same variable names as the owner's Vite portfolio, so Next must inline them itself.
   env: {
@@ -29,6 +36,8 @@ const nextConfig: NextConfig = {
       const origin = process.env[`${slug.toUpperCase().replaceAll("-", "_")}_DEMO_ORIGIN`];
       if (!origin) continue; // zone disabled until its origin env is set
       rules.push(
+        { source: `/demo/:zone(${slug}).segments/(.+)\\.segment\\.rsc`, has: SEGMENT_PREFETCH, destination: `${origin}/demo/:zone` },
+        { source: `/demo/${slug}/:path(.+)\\.segments/(.+)\\.segment\\.rsc`, has: SEGMENT_PREFETCH, destination: `${origin}/demo/${slug}/:path` },
         { source: `/demo/${slug}`, destination: `${origin}/demo/${slug}` },
         { source: `/demo/${slug}/:path*`, destination: `${origin}/demo/${slug}/:path*` },
       );
